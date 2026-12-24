@@ -10,7 +10,7 @@ repository-code: "https://github.com/Peijun1122/LLM-measurement-algorithms"
 license: Apache-2.0
 preferred-citation:
   type: article
-  title: "Known changes to real recordings reveal the errors of measurement programs written by large language models"
+  title: "Label-free error estimation for scientific software written by large language models"
   status: in-preparation
   authors:
     - family-names: Shi

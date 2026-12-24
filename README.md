@@ -1,6 +1,6 @@
 <div align="center">
 
-## Known changes to real recordings reveal the errors of measurement programs written by large language models
+## Label-free error estimation for scientific software written by large language models
 
 Peijun Shi<sup>1,2</sup>, Yiyi Zhang<sup>3</sup>, Chee-Onn Chow<sup>2</sup>, Wei Ru Wong<sup>2</sup>
 
@@ -12,19 +12,21 @@ Peijun Shi<sup>1,2</sup>, Yiyi Zhang<sup>3</sup>, Chee-Onn Chow<sup>2</sup>, Wei
 
 ## Overview
 
-Large language models (LLMs) write measurement programs within minutes, and nobody can tell how wrong they are on recordings
-without reference values. The null reading tells it. A known amount of the measured quantity is subtracted from a real
-recording, so that little is left to measure, and the program answers before and after. The mismatch of the two answers and the
-error on the small remainder give the error of the program in the unit of the measurement. This repository holds the
-code of the reading for particle images, event cameras, stellar spectra and crowded star fields, the tests that LLMs wrote for sugar
-solutions and stereo cameras, every program with its errors and readings, and the searches that the reading guided.
+Large language models (LLMs) write scientific software faster than anyone can verify it. Nobody knows the right answer for most
+recordings, and programs that agree can be wrong together. The null reading scores a measurement program on unlabelled recordings.
+A known amount of the measured quantity is taken out of a recording and the program runs again. Between its two answers the unknown
+truth cancels, and the mismatch, together with the error on the small remainder, gives the error of the program in the unit of the
+measurement. This repository holds the code of the reading for particle images, event cameras, stellar spectra and crowded star
+fields, the tests that LLMs wrote for sugar solutions and stereo cameras, every program with its errors and readings, and the
+searches that the reading guided.
 
 ## Contents
 
 | Folder | What it holds |
 |---|---|
-| `null_reading` | The reading for four measurements, a command to read your own program, `paper_numbers.py` and `figures`, which recompute the numbers and draw the figures of the paper |
-| `null_reading/data` | Error, reading, usual score and distance to consensus of every program on every recording |
+| `null_reading` | The reading for four measurements, a command to read your own program, `paper_numbers.py`, `shared_errors.py` and `figures`, which recompute the numbers and draw the figures of the paper |
+| `null_reading/data` | Error, reading, usual score and distance to consensus of every program on every recording, and the signed errors in `errors.npz` |
+| `null_reading/closed` | The open and the closed protocol of the score that guided searches, and `both_protocols.py`, which reads the programs that the searches handed over under both |
 | `null_reading/written_tests` | The instructions, the tests that LLMs wrote from them for sugar solutions, stereo cameras and the pitch of a voice, and the programs that they were applied to |
 | `searches` | Every search: the programs, their scores and what the model was sent and answered. `guided_*` are the searches under different guides, `attack_*` those that were told to lower the reading by any means, the others are the earlier searches whose programs the readings were compared on. `index.csv` and `index_guided.csv` list them |
 | `known_changes` | The changes of recordings that the reading uses, the usual scores of the fields and the earlier score that guided the earlier searches |
@@ -40,21 +42,23 @@ Python 3.11 or later with numpy and scipy is enough.
 ```
 pip install numpy scipy
 python null_reading/paper_numbers.py
+python null_reading/shared_errors.py
 python -m null_reading spectra workshops/windows/spectra.npz workshops/spectra/start/h4_template_clipped.py
 python -m null_reading fluid workshops/windows/final_fluid.npz searches/fluid_1/programs/r15_exact_gradient_fast.py --every 20
 python -m null_reading events workshops/windows/final_events.npz workshops/events/start/r1_pair_kernel_newton.py --every 20
 python -m null_reading stars workshops/windows/stars.npz workshops/stars/start/h2_profile_fit.py
 ```
 
-The first command after the installation prints the agreement of readings and errors and the choice of programs, and
-`python null_reading/figures/make_figures.py` draws Figs. 2 to 4 and the Extended Data figures (matplotlib is needed). The others read
+The first command after the installation prints the agreement of readings and errors and the choice of programs. The second prints
+how the errors of programs from separate searches correlate and what other label-free estimators see.
+`python null_reading/figures/make_figures.py` draws Figs. 2 to 5 and the Extended Data figures (matplotlib is needed). The others read
 the error of single programs on unlabelled recordings.
 
 ## Read your own software
 
 Wrap the software in a file that defines `estimate` with the inputs listed in `known_changes/__init__.py` and run the same command
 on your own unlabelled windows. For a new measurement, give an LLM `null_reading/written_tests/instructions.md`, a description
-of the measurement, some sample recordings and three simple programs. `kit.py` in the same folder calls a program and takes the reading.
+of the measurement, some sample recordings and three textbook programs. `kit.py` in the same folder calls a program and takes the reading.
 
 ## Recordings
 

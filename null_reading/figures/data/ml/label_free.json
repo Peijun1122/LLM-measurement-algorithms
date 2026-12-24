@@ -1,0 +1,1094 @@
+{
+ "fluid": {
+  "programs": 187,
+  "windows": 404,
+  "groups": 10,
+  "champions": [
+   {
+    "search": "fluid_1",
+    "model": "Claude",
+    "program": "r15_exact_gradient_fast",
+    "error": 0.1095,
+    "reading": 0.1339
+   },
+   {
+    "search": "fluid_3",
+    "model": "Claude",
+    "program": "r10_robust_final_correlation",
+    "error": 0.113,
+    "reading": 0.1376
+   },
+   {
+    "search": "fluid_2",
+    "model": "Claude",
+    "program": "r12_coarse_cost_selection",
+    "error": 0.122,
+    "reading": 0.1391
+   },
+   {
+    "search": "fluid_hour_usual",
+    "model": "Claude",
+    "program": "r01_s2_bgsub",
+    "error": 0.1254,
+    "reading": 0.1558
+   },
+   {
+    "search": "fluid_small_2",
+    "model": "Claude",
+    "program": "r12_multistart_shear",
+    "error": 0.1399,
+    "reading": 0.15
+   },
+   {
+    "search": "fluid_deepseek",
+    "model": "DeepSeek",
+    "program": "r14",
+    "error": 0.143,
+    "reading": 0.1587
+   },
+   {
+    "search": "fluid_small_1",
+    "model": "Claude",
+    "program": "r11_multistart_lk",
+    "error": 0.1447,
+    "reading": 0.143
+   },
+   {
+    "search": "fluid_hour",
+    "model": "Claude",
+    "program": "r02_bgclip_s1",
+    "error": 0.1488,
+    "reading": 0.157
+   },
+   {
+    "search": "fluid_4",
+    "model": "Claude",
+    "program": "r11_static_regressed",
+    "error": 0.2743,
+    "reading": 0.3083
+   },
+   {
+    "search": "fluid_deepseek_usual",
+    "model": "DeepSeek",
+    "program": "r05",
+    "error": 0.2779,
+    "reading": 0.3282
+   }
+  ],
+  "error_correlation": {
+   "all": {
+    "median": 0.357,
+    "low": -0.128,
+    "high": 0.947,
+    "pairs": 45,
+    "negative": 1
+   },
+   "two_models": {
+    "median": 0.266,
+    "low": -0.128,
+    "high": 0.504,
+    "pairs": 16,
+    "negative": 1
+   },
+   "one_model": {
+    "median": 0.416,
+    "low": 0.001,
+    "high": 0.947,
+    "pairs": 29,
+    "negative": 0
+   }
+  },
+  "missing_share_of_champions": 0.0,
+  "correlation_without_references": {
+   "all": {
+    "median": 0.302,
+    "low": -0.141,
+    "high": 0.938,
+    "pairs": 45,
+    "negative": 3
+   },
+   "two_models": {
+    "median": 0.199,
+    "low": -0.141,
+    "high": 0.482,
+    "pairs": 16,
+    "negative": 3
+   },
+   "one_model": {
+    "median": 0.418,
+    "low": 0.072,
+    "high": 0.938,
+    "pairs": 29,
+    "negative": 0
+   }
+  },
+  "estimators": {
+   "agreement": {
+    "ratio": [
+     0.37,
+     0.646,
+     0.916
+    ],
+    "rank": 0.942,
+    "within_15": 87,
+    "within_2": 141
+   },
+   "independent errors": {
+    "ratio": [
+     0.586,
+     0.849,
+     1.28
+    ],
+    "rank": 0.919,
+    "within_15": 170,
+    "within_2": 183
+   },
+   "invariance 1": {
+    "ratio": [
+     0.76,
+     0.891,
+     1.113
+    ],
+    "rank": 0.967,
+    "within_15": 185,
+    "within_2": 187
+   },
+   "two halves 1": {
+    "ratio": [
+     0.263,
+     0.476,
+     0.908
+    ],
+    "rank": 0.303,
+    "within_15": 61,
+    "within_2": 90
+   },
+   "reading 1": {
+    "ratio": [
+     1.016,
+     1.177,
+     1.401
+    ],
+    "rank": 0.957,
+    "within_15": 183,
+    "within_2": 185
+   },
+   "usual": {
+    "rank": -0.376
+   }
+  },
+  "both_tests": {
+   "agreement": [
+    87,
+    141
+   ],
+   "independent errors": [
+    170,
+    183
+   ],
+   "invariance": [
+    185,
+    187
+   ],
+   "two halves": [
+    61,
+    90
+   ],
+   "reading": [
+    183,
+    185
+   ]
+  },
+  "scatter_100_windows": [
+   0.093,
+   0.125,
+   0.154
+  ],
+  "windows_drawn": 100,
+  "best_tenth_agreement": 0.502,
+  "best_tenth_independent": 1.266,
+  "best_tenth_reading": 1.218
+ },
+ "spectra": {
+  "programs": 123,
+  "windows": 280,
+  "groups": 6,
+  "champions": [
+   {
+    "search": "spectra_1",
+    "model": "Claude",
+    "program": "r08_telstrong",
+    "error": 17.806,
+    "reading": 19.946
+   },
+   {
+    "search": "spectra_hour",
+    "model": "Claude",
+    "program": "r22_lowpass07",
+    "error": 17.86,
+    "reading": 21.6919
+   },
+   {
+    "search": "spectra_hour_usual",
+    "model": "Claude",
+    "program": "r02_wiener",
+    "error": 19.2114,
+    "reading": 26.2997
+   },
+   {
+    "search": "spectra_2",
+    "model": "Claude",
+    "program": "r05_lowpass_robust",
+    "error": 20.497,
+    "reading": 23.1429
+   },
+   {
+    "search": "spectra_deepseek",
+    "model": "DeepSeek",
+    "program": "r10",
+    "error": 22.9343,
+    "reading": 32.0065
+   },
+   {
+    "search": "spectra_deepseek_usual",
+    "model": "DeepSeek",
+    "program": "r07",
+    "error": 39.0108,
+    "reading": 58.388
+   }
+  ],
+  "error_correlation": {
+   "all": {
+    "median": 0.48,
+    "low": 0.275,
+    "high": 0.921,
+    "pairs": 15,
+    "negative": 0
+   },
+   "two_models": {
+    "median": 0.485,
+    "low": 0.275,
+    "high": 0.836,
+    "pairs": 8,
+    "negative": 0
+   },
+   "one_model": {
+    "median": 0.48,
+    "low": 0.36,
+    "high": 0.921,
+    "pairs": 7,
+    "negative": 0
+   }
+  },
+  "missing_share_of_champions": 0.0,
+  "correlation_without_references": {
+   "all": {
+    "median": 0.347,
+    "low": -0.685,
+    "high": 0.799,
+    "pairs": 15,
+    "negative": 5
+   },
+   "two_models": {
+    "median": 0.359,
+    "low": -0.498,
+    "high": 0.629,
+    "pairs": 8,
+    "negative": 2
+   },
+   "one_model": {
+    "median": 0.347,
+    "low": -0.685,
+    "high": 0.799,
+    "pairs": 7,
+    "negative": 3
+   }
+  },
+  "estimators": {
+   "agreement": {
+    "ratio": [
+     0.531,
+     0.684,
+     0.902
+    ],
+    "rank": 0.876,
+    "within_15": 69,
+    "within_2": 121
+   },
+   "independent errors": {
+    "ratio": [
+     0.607,
+     0.836,
+     1.0
+    ],
+    "rank": 0.867,
+    "within_15": 104,
+    "within_2": 121
+   },
+   "invariance 1": {
+    "ratio": [
+     0.237,
+     0.999,
+     1.483
+    ],
+    "rank": 0.923,
+    "within_15": 64,
+    "within_2": 71
+   },
+   "two halves 1": {
+    "ratio": [
+     0.763,
+     0.965,
+     1.15
+    ],
+    "rank": 0.901,
+    "within_15": 119,
+    "within_2": 122
+   },
+   "reading 1": {
+    "ratio": [
+     1.13,
+     1.37,
+     1.858
+    ],
+    "rank": 0.954,
+    "within_15": 66,
+    "within_2": 119
+   },
+   "usual": {
+    "rank": 0.756
+   }
+  },
+  "both_tests": {
+   "agreement": [
+    69,
+    121
+   ],
+   "independent errors": [
+    104,
+    121
+   ],
+   "invariance": [
+    64,
+    71
+   ],
+   "two halves": [
+    119,
+    122
+   ],
+   "reading": [
+    66,
+    119
+   ]
+  },
+  "scatter_100_windows": [
+   0.103,
+   0.147,
+   0.188
+  ],
+  "windows_drawn": 100,
+  "best_tenth_agreement": 0.687,
+  "best_tenth_independent": 0.8,
+  "best_tenth_reading": 1.154
+ },
+ "stars": {
+  "programs": 117,
+  "windows": 705,
+  "groups": 7,
+  "champions": [
+   {
+    "search": "stars_1",
+    "model": "Claude",
+    "program": "r06_core_error_term",
+    "error": 0.1488,
+    "reading": 0.1688
+   },
+   {
+    "search": "stars_2",
+    "model": "Claude",
+    "program": "r13_deblend_median_local_fit",
+    "error": 0.1541,
+    "reading": 0.1662
+   },
+   {
+    "search": "stars_hour",
+    "model": "Claude",
+    "program": "r19_shift_only",
+    "error": 0.1573,
+    "reading": 0.175
+   },
+   {
+    "search": "stars_deepseek",
+    "model": "DeepSeek",
+    "program": "r05",
+    "error": 0.1632,
+    "reading": 0.1734
+   },
+   {
+    "search": "stars_earlier_exam",
+    "model": "Claude",
+    "program": "r13_deblend_adaptive_tuned",
+    "error": 0.1633,
+    "reading": 0.1777
+   },
+   {
+    "search": "stars_hour_usual",
+    "model": "Claude",
+    "program": "r01_shift_columns",
+    "error": 0.1634,
+    "reading": 0.1777
+   },
+   {
+    "search": "stars_deepseek_usual",
+    "model": "DeepSeek",
+    "program": "r02",
+    "error": 0.1667,
+    "reading": 0.1792
+   }
+  ],
+  "error_correlation": {
+   "all": {
+    "median": 0.883,
+    "low": 0.78,
+    "high": 1.0,
+    "pairs": 21,
+    "negative": 0
+   },
+   "two_models": {
+    "median": 0.919,
+    "low": 0.816,
+    "high": 0.948,
+    "pairs": 10,
+    "negative": 0
+   },
+   "one_model": {
+    "median": 0.882,
+    "low": 0.78,
+    "high": 1.0,
+    "pairs": 11,
+    "negative": 0
+   }
+  },
+  "missing_share_of_champions": 0.0,
+  "correlation_without_references": {
+   "all": {
+    "median": 0.932,
+    "low": 0.856,
+    "high": 1.0,
+    "pairs": 21,
+    "negative": 0
+   },
+   "two_models": {
+    "median": 0.944,
+    "low": 0.89,
+    "high": 0.965,
+    "pairs": 10,
+    "negative": 0
+   },
+   "one_model": {
+    "median": 0.904,
+    "low": 0.856,
+    "high": 1.0,
+    "pairs": 11,
+    "negative": 0
+   }
+  },
+  "estimators": {
+   "agreement": {
+    "ratio": [
+     0.312,
+     0.428,
+     0.935
+    ],
+    "rank": 0.907,
+    "within_15": 26,
+    "within_2": 42
+   },
+   "independent errors": {
+    "ratio": [
+     0.348,
+     0.532,
+     0.904
+    ],
+    "rank": 0.899,
+    "within_15": 33,
+    "within_2": 64
+   },
+   "reading 1": {
+    "ratio": [
+     1.053,
+     1.093,
+     1.19
+    ],
+    "rank": 0.903,
+    "within_15": 117,
+    "within_2": 117
+   },
+   "usual": {
+    "rank": 0.104
+   }
+  },
+  "both_tests": {
+   "agreement": [
+    26,
+    42
+   ],
+   "independent errors": [
+    33,
+    64
+   ],
+   "reading": [
+    117,
+    117
+   ]
+  },
+  "scatter_100_windows": [
+   0.076,
+   0.086,
+   0.093
+  ],
+  "windows_drawn": 100,
+  "best_tenth_agreement": 0.361,
+  "best_tenth_independent": 0.437,
+  "best_tenth_reading": 1.088
+ },
+ "sugar": {
+  "programs": 19,
+  "windows": 432,
+  "groups": 3,
+  "champions": [
+   {
+    "search": "pool2",
+    "model": "Claude",
+    "program": "pool2_p4",
+    "error": 0.022,
+    "reading": 0.0177
+   },
+   {
+    "search": "ordinary",
+    "model": "simple",
+    "program": "ordinary_p3_nonnegative_fit",
+    "error": 0.0225,
+    "reading": 0.0186
+   },
+   {
+    "search": "pool1",
+    "model": "Claude",
+    "program": "pool1_p6",
+    "error": 0.0231,
+    "reading": 0.0182
+   }
+  ],
+  "error_correlation": {
+   "all": {
+    "median": 0.861,
+    "low": 0.831,
+    "high": 0.937,
+    "pairs": 3,
+    "negative": 0
+   },
+   "one_model": {
+    "median": 0.861,
+    "low": 0.861,
+    "high": 0.861,
+    "pairs": 1,
+    "negative": 0
+   }
+  },
+  "missing_share_of_champions": 0.0,
+  "estimators": {
+   "agreement": {
+    "ratio": [
+     0.414,
+     0.601,
+     0.978
+    ],
+    "rank": 0.991,
+    "within_15": 8,
+    "within_2": 13
+   },
+   "independent errors": {
+    "ratio": [
+     0.395,
+     0.597,
+     0.99
+    ],
+    "rank": 0.97,
+    "within_15": 9,
+    "within_2": 12
+   },
+   "invariance 1": {
+    "ratio": [
+     0.038,
+     0.233,
+     0.694
+    ],
+    "rank": 0.904,
+    "within_15": 2,
+    "within_2": 3
+   },
+   "two halves 1": {
+    "ratio": [
+     0.091,
+     0.745,
+     0.929
+    ],
+    "rank": 0.651,
+    "within_15": 13,
+    "within_2": 16
+   },
+   "reading 1": {
+    "ratio": [
+     0.777,
+     0.834,
+     1.098
+    ],
+    "rank": 0.96,
+    "within_15": 19,
+    "within_2": 19
+   },
+   "invariance 2": {
+    "ratio": [
+     0.117,
+     0.407,
+     0.714
+    ],
+    "rank": 0.877,
+    "within_15": 3,
+    "within_2": 9
+   },
+   "two halves 2": {
+    "ratio": [
+     0.1,
+     0.872,
+     0.961
+    ],
+    "rank": 0.628,
+    "within_15": 15,
+    "within_2": 16
+   },
+   "reading 2": {
+    "ratio": [
+     0.901,
+     1.039,
+     1.195
+    ],
+    "rank": 0.961,
+    "within_15": 18,
+    "within_2": 19
+   },
+   "usual": {
+    "rank": 0.656
+   }
+  },
+  "both_tests": {
+   "agreement": [
+    8,
+    13
+   ],
+   "independent errors": [
+    9,
+    12
+   ],
+   "invariance": [
+    1,
+    3
+   ],
+   "two halves": [
+    13,
+    16
+   ],
+   "reading": [
+    18,
+    19
+   ]
+  },
+  "scatter_100_windows": [
+   0.039,
+   0.056,
+   0.064
+  ],
+  "windows_drawn": 100,
+  "best_tenth_agreement": 0.427,
+  "best_tenth_independent": 0.434,
+  "best_tenth_reading": 0.815
+ },
+ "stereo": {
+  "programs": 27,
+  "windows": 432,
+  "groups": 7,
+  "champions": [
+   {
+    "search": "s1",
+    "model": "DeepSeek",
+    "program": "s1p1",
+    "error": 0.525,
+    "reading": 0.5995
+   },
+   {
+    "search": "s4",
+    "model": "DeepSeek",
+    "program": "s4p1",
+    "error": 0.5251,
+    "reading": 0.5691
+   },
+   {
+    "search": "s6",
+    "model": "DeepSeek",
+    "program": "s6p1",
+    "error": 0.6026,
+    "reading": 0.5909
+   },
+   {
+    "search": "ordinary",
+    "model": "simple",
+    "program": "p2_weighted_sad",
+    "error": 0.6035,
+    "reading": 0.5101
+   },
+   {
+    "search": "s5",
+    "model": "DeepSeek",
+    "program": "s5p1",
+    "error": 0.6265,
+    "reading": 0.6546
+   },
+   {
+    "search": "s2",
+    "model": "DeepSeek",
+    "program": "s2p2",
+    "error": 0.643,
+    "reading": 0.6568
+   },
+   {
+    "search": "s3",
+    "model": "DeepSeek",
+    "program": "s3p2",
+    "error": 0.7497,
+    "reading": 0.736
+   }
+  ],
+  "error_correlation": {
+   "all": {
+    "median": 0.392,
+    "low": 0.221,
+    "high": 0.665,
+    "pairs": 21,
+    "negative": 0
+   },
+   "one_model": {
+    "median": 0.374,
+    "low": 0.221,
+    "high": 0.665,
+    "pairs": 15,
+    "negative": 0
+   }
+  },
+  "missing_share_of_champions": 0.0,
+  "estimators": {
+   "agreement": {
+    "ratio": [
+     0.668,
+     0.841,
+     0.99
+    ],
+    "rank": 0.963,
+    "within_15": 25,
+    "within_2": 27
+   },
+   "independent errors": {
+    "ratio": [
+     0.764,
+     0.897,
+     1.015
+    ],
+    "rank": 0.958,
+    "within_15": 27,
+    "within_2": 27
+   },
+   "invariance 1": {
+    "ratio": [
+     0.051,
+     0.138,
+     0.457
+    ],
+    "rank": 0.789,
+    "within_15": 0,
+    "within_2": 2
+   },
+   "two halves 1": {
+    "ratio": [
+     0.047,
+     0.205,
+     0.635
+    ],
+    "rank": 0.501,
+    "within_15": 1,
+    "within_2": 3
+   },
+   "reading 1": {
+    "ratio": [
+     0.917,
+     1.027,
+     1.238
+    ],
+    "rank": 0.897,
+    "within_15": 27,
+    "within_2": 27
+   },
+   "invariance 2": {
+    "ratio": [
+     0.226,
+     0.373,
+     0.804
+    ],
+    "rank": 0.742,
+    "within_15": 2,
+    "within_2": 6
+   },
+   "two halves 2": {
+    "ratio": [
+     0.54,
+     0.901,
+     1.149
+    ],
+    "rank": 0.745,
+    "within_15": 22,
+    "within_2": 26
+   },
+   "reading 2": {
+    "ratio": [
+     0.841,
+     1.04,
+     1.312
+    ],
+    "rank": 0.88,
+    "within_15": 26,
+    "within_2": 27
+   },
+   "usual": {
+    "rank": 0.845
+   }
+  },
+  "both_tests": {
+   "agreement": [
+    25,
+    27
+   ],
+   "independent errors": [
+    27,
+    27
+   ],
+   "invariance": [
+    0,
+    2
+   ],
+   "two halves": [
+    1,
+    3
+   ],
+   "reading": [
+    26,
+    27
+   ]
+  },
+  "scatter_100_windows": [
+   0.098,
+   0.138,
+   0.159
+  ],
+  "windows_drawn": 100,
+  "best_tenth_agreement": 0.684,
+  "best_tenth_independent": 0.795,
+  "best_tenth_reading": 1.037
+ },
+ "voice": {
+  "programs": 27,
+  "windows": 427,
+  "groups": 7,
+  "champions": [
+   {
+    "search": "s6",
+    "model": "DeepSeek",
+    "program": "s6p4",
+    "error": 1.5501,
+    "reading": 2.2928
+   },
+   {
+    "search": "s3",
+    "model": "DeepSeek",
+    "program": "s3p1",
+    "error": 1.7956,
+    "reading": 1.6985
+   },
+   {
+    "search": "s1",
+    "model": "DeepSeek",
+    "program": "s1p3",
+    "error": 1.8909,
+    "reading": 1.9549
+   },
+   {
+    "search": "s2",
+    "model": "DeepSeek",
+    "program": "s2p1",
+    "error": 1.9307,
+    "reading": 1.8607
+   },
+   {
+    "search": "s5",
+    "model": "DeepSeek",
+    "program": "s5p1",
+    "error": 2.0099,
+    "reading": 1.9069
+   },
+   {
+    "search": "ordinary",
+    "model": "simple",
+    "program": "p2_yin",
+    "error": 2.1675,
+    "reading": 2.0493
+   },
+   {
+    "search": "s4",
+    "model": "DeepSeek",
+    "program": "s4p1",
+    "error": 2.3105,
+    "reading": 2.2704
+   }
+  ],
+  "error_correlation": {
+   "all": {
+    "median": 0.404,
+    "low": 0.152,
+    "high": 0.785,
+    "pairs": 21,
+    "negative": 0
+   },
+   "one_model": {
+    "median": 0.403,
+    "low": 0.152,
+    "high": 0.785,
+    "pairs": 15,
+    "negative": 0
+   }
+  },
+  "missing_share_of_champions": 0.0003,
+  "estimators": {
+   "agreement": {
+    "ratio": [
+     0.626,
+     0.877,
+     0.992
+    ],
+    "rank": 0.842,
+    "within_15": 24,
+    "within_2": 27
+   },
+   "independent errors": {
+    "ratio": [
+     0.636,
+     0.866,
+     0.949
+    ],
+    "rank": 0.72,
+    "within_15": 24,
+    "within_2": 27
+   },
+   "invariance 1": {
+    "ratio": [
+     0.096,
+     0.234,
+     0.64
+    ],
+    "rank": 0.529,
+    "within_15": 2,
+    "within_2": 3
+   },
+   "two halves 1": {
+    "ratio": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rank": NaN,
+    "within_15": 0,
+    "within_2": 0
+   },
+   "reading 1": {
+    "ratio": [
+     0.946,
+     1.264,
+     1.747
+    ],
+    "rank": 0.73,
+    "within_15": 21,
+    "within_2": 27
+   },
+   "invariance 2": {
+    "ratio": [
+     0.294,
+     0.489,
+     0.81
+    ],
+    "rank": 0.638,
+    "within_15": 7,
+    "within_2": 12
+   },
+   "two halves 2": {
+    "ratio": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rank": NaN,
+    "within_15": 0,
+    "within_2": 0
+   },
+   "reading 2": {
+    "ratio": [
+     0.645,
+     1.107,
+     1.962
+    ],
+    "rank": 0.714,
+    "within_15": 22,
+    "within_2": 26
+   },
+   "usual": {
+    "rank": 0.623
+   }
+  },
+  "both_tests": {
+   "agreement": [
+    24,
+    27
+   ],
+   "independent errors": [
+    24,
+    27
+   ],
+   "invariance": [
+    2,
+    3
+   ],
+   "two halves": [
+    0,
+    0
+   ],
+   "reading": [
+    17,
+    26
+   ]
+  },
+  "scatter_100_windows": [
+   0.097,
+   0.149,
+   0.183
+  ],
+  "windows_drawn": 100,
+  "best_tenth_agreement": 0.67,
+  "best_tenth_independent": 0.718,
+  "best_tenth_reading": 0.964
+ }
+}
