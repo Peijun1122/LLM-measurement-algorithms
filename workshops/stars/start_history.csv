@@ -1,0 +1,8 @@
+time,data,file,sha256,judged,ms
+2026-12-17 21:01:47,windows_dev.npz,h1_aperture.py,d3d33cfd6acf,0.2724,0.4
+2026-12-17 21:01:49,windows_dev.npz,h2_profile_fit.py,12e82b0bbdbf,0.2078,0.1
+2026-12-17 21:02:03,windows_dev.npz,h4_professional_groups.py,e2588e1f086f,0.2235,9.2
+2026-12-17 21:03:11,windows_dev.npz,s1_fit_all_stars.py,e251bbc7e072,0.2027,102.4
+2026-12-17 21:03:44,windows_dev.npz,s2_clean_then_filter.py,47b110ca7329,0.1926,37.7
+2026-12-17 21:03:45,windows_dev.npz,s3_correlated_noise_filter.py,d420a090a7af,0.1972,0.9
+2026-12-17 21:04:16,windows_dev.npz,s4_clean_then_adaptive_filter.py,76bb7d470c60,0.1820,41.3

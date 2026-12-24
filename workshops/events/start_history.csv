@@ -1,0 +1,9 @@
+time,data,file,sha256,judged,ms
+2026-12-17 21:01:53,windows_dev.npz,h3_half_crosscorr.py,dd21cce7b980,56.62,1.8
+2026-12-17 21:08:08,windows_dev.npz,h5_contrast_max_smooth.py,847eb7afb3ab,17.45,873.1
+2026-12-17 21:08:12,windows_dev.npz,r1_local_plane_covariance.py,a19844204656,28.27,2.7
+2026-12-17 21:09:04,windows_dev.npz,r1_pair_kernel_newton.py,ad923ed9a0d6,23.13,51.8
+2026-12-17 21:09:16,windows_dev.npz,r1_pulse_pair_phase.py,1fdd514ef5f8,26.85,10.0
+2026-12-17 21:09:32,windows_dev.npz,r1_radon_projection_lk.py,0448964b49ba,20.26,19.5
+2026-12-17 21:09:49,windows_dev.npz,r1_time_surface_slowness.py,0b26ad09da35,73.15,13.5
+2026-12-17 21:09:59,windows_dev.npz,r1_weak_form_transport.py,4a562a9f016d,17.03,9.7

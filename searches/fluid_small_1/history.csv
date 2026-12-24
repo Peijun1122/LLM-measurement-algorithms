@@ -1,0 +1,26 @@
+time,program,sha256,score,ms per call
+2026-12-17 01:54:45,c1_affine_lucas_kanade.py,5baaf55b6ee3,0.2489,8.4
+2026-12-17 01:55:01,c1_phase_slope.py,bdb90ceaed69,0.2586,4.6
+2026-12-17 01:55:44,h8_widim.py,0fbbe1892ebc,0.4519,16.0
+2026-12-17 01:55:46,h3_phase_corr.py,7f271bf93043,0.3178,0.5
+2026-12-17 01:57:09,r01_affine_lk_baseline.py,5baaf55b6ee3,0.2489,8.0
+2026-12-17 02:06:24,r02_tophat_affine_lk.py,18d62bf32fc5,0.2167,11.1
+2026-12-17 02:18:44,r05_dualplane_lk.py,967504543074,0.2449,16.0
+2026-12-17 02:32:28,r08_smooth_reg_affine_lk.py,69ed4b74156e,0.2560,11.0
+2026-12-17 02:36:31,r09_tophat_asinh_affine_lk.py,23e6dbecaf35,0.2457,10.1
+2026-12-17 02:38:03,r10_tophat_softclip_affine_lk.py,29d972e16ea8,0.2353,17.1
+2026-12-17 02:40:19,r11_multistart_lk.py,c540f91d6f74,0.2235,20.8
+2026-12-17 02:42:05,r12_multistart_lk_linear.py,cda579f0c733,0.2112,14.3
+2026-12-17 02:44:53,r13_multistart_smoothcost.py,2406fbe3eb67,0.2108,14.2
+2026-12-17 02:47:00,r14_soft_multistart.py,05083f179917,0.2110,13.5
+2026-12-17 02:48:57,r15_multistart_narrow.py,11265f9dd072,0.2092,11.6
+2026-12-17 03:00:59,r19_layer_blend.py,98a15b2c7311,0.3931,9.1
+2026-12-17 03:02:10,r21_multistart_mildclip.py,3b3bc094d111,0.2110,10.9
+2026-12-17 03:03:15,r22_twoscale_cost.py,16b3579a9329,0.2082,6.7
+2026-12-17 03:05:28,r23_adaptive_support.py,49decc09186d,0.2059,10.5
+2026-12-17 03:08:14,r24_adaptive_support_tight.py,3acdbb0c8f41,0.2052,13.4
+2026-12-17 03:10:30,r26_adaptive_mildclip.py,cd7154415004,0.2076,14.4
+2026-12-17 03:12:13,r27_adaptive_clip_support.py,e4a287134f91,0.2106,9.9
+2026-12-17 03:13:53,r28_linear_choice_clipped_refine.py,925cf1604925,0.2184,13.6
+2026-12-17 03:15:21,r29_adaptive_wider.py,72653321c211,0.2056,10.4
+2026-12-17 03:18:13,r30_ensemble_linear_clip.py,cddb45603377,0.2045,21.4

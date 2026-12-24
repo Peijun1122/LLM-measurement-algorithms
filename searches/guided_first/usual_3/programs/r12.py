@@ -1,0 +1,332 @@
+import numpy as np
+from scipy import ndimage as nd
+
+
+def _preprocess(X, G):
+    X = np.asarray(X, float)
+    G = np.asarray(G, float)
+    xm, gm = float(np.median(X)), float(np.median(G))
+    x = (X - xm).ravel()
+    g = (G - gm).ravel()
+    gg = float(g @ g)
+    alpha = 1.0 if gg < 1e-8 else float(np.clip((g * x).sum() / (gg + 1e-12), 0.2, 3.0))
+    beta = 0.0
+    for _ in range(3):
+        r = x - alpha * g - beta
+        sig = 1.4826 * float(np.median(np.abs(r - np.median(r)))) + 1e-6
+        w = 1.0 / (1.0 + (r / (2.2 * sig)) ** 2)
+        w *= np.where(r > 1.2 * sig, 1.0 / (1.0 + (r / (1.6 * sig)) ** 2), 1.0)
+        sw = float(w.sum())
+        sg = float((w * g).sum())
+        sg2 = float((w * g * g).sum())
+        sx = float((w * x).sum())
+        sgx = float((w * g * x).sum())
+        det = sw * sg2 - sg * sg
+        scale = abs(sw * sg2) + abs(sg * sg) + 1e-30
+        if det > 1e-10 * scale:
+            alpha = float(np.clip((sw * sgx - sg * sx) / det, 0.2, 3.0))
+            beta = float((sg2 * sx - sg * sgx) / det)
+    out = X - (xm + alpha * (G - gm) + beta)
+    out -= np.median(out)
+    return out
+
+
+def _parab(l, m, r):
+    d = l - 2.0 * m + r
+    return 0.0 if d >= -1e-12 else float(np.clip(0.5 * (l - r) / d, -0.8, 0.8))
+
+
+def _subpix(C, j, i):
+    Z = C[j - 1:j + 2, i - 1:i + 2].ravel()
+    gy, gx = np.mgrid[-1:2, -1:2]
+    gx, gy = gx.ravel().astype(float), gy.ravel().astype(float)
+    B = np.column_stack([np.ones(9), gx, gy, gx * gx, gx * gy, gy * gy])
+    sx, sy = 0.0, 0.0
+    try:
+        co = np.linalg.lstsq(B, Z, rcond=None)[0]
+        b, c, d, e, f = co[1], co[2], co[3], co[4], co[5]
+        H = np.array([[2.0 * d, e], [e, 2.0 * f]], float)
+        det = H[0, 0] * H[1, 1] - H[0, 1] * H[1, 0]
+        if d < 0.0 and f < 0.0 and det > 1e-14:
+            q = np.linalg.solve(H, np.array([-b, -c], float))
+            sx, sy = float(q[0]), float(q[1])
+        if not (np.isfinite(sx) and np.isfinite(sy)) or abs(sx) > 0.85 or abs(sy) > 0.85:
+            sx = _parab(C[j, i - 1], C[j, i], C[j, i + 1])
+            sy = _parab(C[j - 1, i], C[j, i], C[j + 1, i])
+    except Exception:
+        sx = _parab(C[j, i - 1], C[j, i], C[j, i + 1])
+        sy = _parab(C[j - 1, i], C[j, i], C[j + 1, i])
+    return float(np.clip(sx, -0.8, 0.8)), float(np.clip(sy, -0.8, 0.8))
+
+
+def _phase_peak(C):
+    n = C.shape[0]
+    c0 = n // 2
+    R = 11
+    sub = C[c0 - R:c0 + R + 1, c0 - R:c0 + R + 1]
+    jj, ii = np.unravel_index(np.argmax(sub), sub.shape)
+    j, i = c0 - R + jj, c0 - R + ii
+    peak = float(C[j, i])
+    sx, sy = _subpix(C, j, i)
+    du, dv = float(i - c0) + sx, float(j - c0) + sy
+    tmp = sub.copy()
+    j0, j1 = max(0, jj - 2), min(sub.shape[0], jj + 3)
+    i0, i1 = max(0, ii - 2), min(sub.shape[1], ii + 3)
+    tmp[j0:j1, i0:i1] = -1e9
+    second = float(tmp.max())
+    med = float(np.median(C))
+    sd = float(np.std(C)) + 1e-12
+    q = max(0.0, (peak - max(second, med)) / sd)
+    if jj <= 0 or jj >= 2 * R or ii <= 0 or ii >= 2 * R:
+        q *= 0.05
+    return du, dv, q
+
+
+def _phase_candidates(a, b):
+    n = a.shape[0]
+    cx = (n - 1) / 2.0
+    Y, X = np.mgrid[:n, :n].astype(float)
+    R2 = (X - cx) ** 2 + (Y - cx) ** 2
+    fx = np.fft.fftfreq(n)[None, :]
+    fy = np.fft.fftfreq(n)[:, None]
+    fr = np.sqrt(fx * fx + fy * fy)
+    H = np.exp(-((fr / 0.42) ** 4)) * (1.0 - np.exp(-((fr / 0.018) ** 2)))
+    H[0, 0] = 0.0
+
+    out = []
+    for sigma in (6.5, 8.5, 11.5, 15.0):
+        win = np.exp(-R2 / (2.0 * sigma * sigma))
+        FA = np.fft.fft2(a * win)
+        FB = np.fft.fft2(b * win)
+        P = np.conj(FA) * FB
+        mag = np.abs(P)
+        eps = 1e-3 * (float(np.median(mag)) + 1e-12)
+        C = np.fft.fftshift(np.fft.ifft2(P / ((mag + eps) ** 0.55) * H).real)
+        du, dv, q = _phase_peak(C)
+        if np.isfinite(du) and np.isfinite(dv):
+            w = np.sqrt(12.0 / sigma) * (0.25 + min(q, 25.0))
+            out.append((float(np.clip(du, -10.5, 10.5)),
+                        float(np.clip(dv, -10.5, 10.5)), float(w), float(q)))
+    if not out:
+        return [(0.0, 0.0, 1.0, 0.0)]
+
+    arr = np.asarray(out, float)
+    uu, vv, ww = arr[:, 0], arr[:, 1], arr[:, 2]
+    ou = np.argsort(uu)
+    cw = np.cumsum(ww[ou])
+    um = float(uu[ou[min(max(int(np.searchsorted(cw, 0.5 * cw[-1])), 0), len(ou) - 1)]])
+    ov = np.argsort(vv)
+    cw = np.cumsum(ww[ov])
+    vm = float(vv[ov[min(max(int(np.searchsorted(cw, 0.5 * cw[-1])), 0), len(ov) - 1)]])
+    dist = np.sqrt((uu - um) ** 2 + (vv - vm) ** 2)
+    wf = ww / (1.0 + (dist / 0.75) ** 2)
+    sw = float(wf.sum()) + 1e-12
+    cu = float((wf * uu).sum() / sw)
+    cv = float((wf * vv).sum() / sw)
+    out.append((float(np.clip(cu, -10.5, 10.5)),
+                float(np.clip(cv, -10.5, 10.5)),
+                float(ww.sum()), float(arr[:, 3].max())))
+    return out
+
+
+def _central_zncc(a, b_spl, u, v, cx, cy, sigma=7.5):
+    n = a.shape[0]
+    lo, hi = max(0, int(cx) - 26), min(n, int(cx) + 27)
+    Y, X = np.mgrid[lo:hi, lo:hi].astype(float)
+    Ap = a[lo:hi, lo:hi]
+    w = np.exp(-(((X - cx) ** 2 + (Y - cy) ** 2) / (2.0 * sigma * sigma)))
+    ws = float(w.sum()) + 1e-12
+    a0 = Ap - float((w * Ap).sum() / ws)
+    wa = w * a0
+    sa = float((w * a0 * a0).sum()) + 1e-20
+    bw = nd.map_coordinates(b_spl, [Y + v, X + u], order=3,
+                            prefilter=False, mode='nearest')
+    b0 = bw - float((w * bw).sum() / ws)
+    sb = float((w * b0 * b0).sum()) + 1e-20
+    z = float((wa * b0).sum() / np.sqrt(sa * sb + 1e-30))
+    return z if np.isfinite(z) else -1.0
+
+
+def _basis(X, Y, cx, cy):
+    xx = (X - cx) / 10.0
+    yy = (Y - cy) / 10.0
+    b = np.empty(X.shape + (6,), float)
+    b[..., 0] = 1.0
+    b[..., 1] = xx
+    b[..., 2] = yy
+    b[..., 3] = xx * xx
+    b[..., 4] = xx * yy
+    b[..., 5] = yy * yy
+    return b
+
+
+def _gn_refine(a, b, seed, cx, cy):
+    n = a.shape[0]
+    p = np.zeros(12, float)
+    p[0], p[6] = float(seed[0]), float(seed[1])
+    lo, hi = 20, 108
+    Y, X = np.mgrid[lo:hi, lo:hi].astype(float)
+    basis = _basis(X, Y, cx, cy)
+    stages = [
+        (0.8, 15.0, [0, 6], 5),
+        (0.0, 12.5, [0, 1, 2, 6, 7, 8], 5),
+        (0.0, 10.5, list(range(12)), 4),
+    ]
+    records = []
+
+    for st, (sm, sigw, active, iters) in enumerate(stages):
+        aa = nd.gaussian_filter(a, sm) if sm > 0 else a
+        bb = nd.gaussian_filter(b, sm) if sm > 0 else b
+        aa_roi = aa[lo:hi, lo:hi]
+        bspl = nd.spline_filter(bb, order=3, mode='nearest')
+        w0 = np.exp(-(((X - cx) ** 2 + (Y - cy) ** 2) / (2.0 * sigw * sigw)))
+
+        for _ in range(iters):
+            U = np.zeros(X.shape, float)
+            V = np.zeros(X.shape, float)
+            for k in range(6):
+                U += p[k] * basis[..., k]
+                V += p[6 + k] * basis[..., k]
+            valid = ((Y + V >= 0.0) & (Y + V <= n - 1.0) &
+                     (X + U >= 0.0) & (X + U <= n - 1.0))
+            bw = nd.map_coordinates(bspl, [Y + V, X + U], order=3,
+                                    prefilter=False, mode='nearest')
+            gy, gx = np.gradient(bw)
+
+            wbase = w0 * valid
+            if float(wbase.sum()) < 1e-9:
+                break
+            wcur = wbase.copy()
+            g = 1.0
+            h = 0.0
+            r = bw - aa_roi
+            for _r in range(2):
+                sw = float(wcur.sum()) + 1e-12
+                sb = float((wcur * bw).sum())
+                sa = float((wcur * aa_roi).sum())
+                sbb = float((wcur * bw * bw).sum())
+                sba = float((wcur * bw * aa_roi).sum())
+                det = sw * sbb - sb * sb
+                if det > 1e-18 * (abs(sw * sbb) + abs(sb * sb) + 1e-30):
+                    g = float(np.clip((sw * sba - sb * sa) / det, 0.35, 2.8))
+                h = float(np.clip((sa - g * sb) / sw, -2.0, 2.0))
+                r = g * bw + h - aa_roi
+                med = float(np.median(r))
+                sc = max(1.4826 * float(np.median(np.abs(r - med))), 1e-4)
+                wcur = wbase / (1.0 + (r / (3.0 * sc)) ** 2)
+
+            r = g * bw + h - aa_roi
+            wgt = wcur
+            cols = []
+            for idx in active:
+                if idx < 6:
+                    cols.append((g * gx * basis[..., idx]).ravel())
+                else:
+                    cols.append((g * gy * basis[..., idx - 6]).ravel())
+            J = np.stack(cols, axis=1)
+            wv = wgt.ravel()
+            rv = r.ravel()
+            H = J.T @ (J * wv[:, None])
+            rhs = J.T @ (wv * rv)
+
+            trans_cols = [k for k, idx in enumerate(active) if idx in (0, 6)]
+            if trans_cols:
+                base = max(float(np.mean([H[k, k] for k in trans_cols])), 1e-8)
+            else:
+                base = max(float(np.mean(np.diag(H))), 1e-8)
+
+            for k, idx in enumerate(active):
+                add = 1e-4 * base
+                if idx in (3, 4, 5, 9, 10, 11):
+                    add += 0.06 * base
+                    rhs[k] -= 0.06 * base * p[idx]
+                H[k, k] += add
+
+            try:
+                dp = -np.linalg.solve(H, rhs)
+            except np.linalg.LinAlgError:
+                dp = -np.linalg.lstsq(H, rhs, rcond=None)[0]
+            if not np.all(np.isfinite(dp)):
+                break
+
+            mx = 0.0
+            for k, idx in enumerate(active):
+                if idx in (0, 6):
+                    d = float(np.clip(dp[k], -0.8, 0.8))
+                elif idx in (1, 2, 7, 8):
+                    d = float(np.clip(dp[k], -0.18, 0.18))
+                else:
+                    d = float(np.clip(dp[k], -0.045, 0.045))
+                p[idx] += d
+                mx = max(mx, abs(d))
+
+            p[0] = float(np.clip(p[0], -11.0, 11.0))
+            p[6] = float(np.clip(p[6], -11.0, 11.0))
+            for idx in (1, 2, 7, 8):
+                p[idx] = float(np.clip(p[idx], -3.0, 3.0))
+            for idx in (3, 4, 5, 9, 10, 11):
+                p[idx] = float(np.clip(p[idx], -1.2, 1.2))
+            if mx < 8e-4:
+                break
+
+        if st < 2:
+            records.append((float(p[0]), float(p[6])))
+        else:
+            mu = p[0] + (p[3] + p[5]) * 0.0825
+            mv = p[6] + (p[9] + p[11]) * 0.0825
+            records.append((float(mu), float(mv)))
+    return records
+
+
+def estimate(A, B, G):
+    A = np.asarray(A, float)
+    B = np.asarray(B, float)
+    G = np.asarray(G, float)
+    n = A.shape[0]
+    cx = cy = (n - 1) / 2.0
+
+    a = _preprocess(A, G)
+    b = _preprocess(B, G)
+    a = a - nd.gaussian_filter(a, 8.0)
+    b = b - nd.gaussian_filter(b, 8.0)
+    a = nd.gaussian_filter(a, 0.45)
+    b = nd.gaussian_filter(b, 0.45)
+
+    cands = _phase_candidates(a, b)
+    bspl0 = nd.spline_filter(b, order=3, mode='nearest')
+
+    scored = []
+    for u, v, w, q in cands:
+        z = _central_zncc(a, bspl0, u, v, cx, cy, 7.5)
+        scored.append((z, u, v))
+    scored.sort(key=lambda t: t[0], reverse=True)
+    phase = (float(cands[-1][0]), float(cands[-1][1]))
+    phase_z = _central_zncc(a, bspl0, phase[0], phase[1], cx, cy, 7.5)
+
+    best_u, best_v, best_z = phase[0], phase[1], phase_z
+    seeds = [(scored[0][1], scored[0][2])]
+    if len(scored) > 1:
+        if abs(scored[1][1] - seeds[0][0]) + abs(scored[1][2] - seeds[0][1]) > 0.35:
+            seeds.append((scored[1][1], scored[1][2]))
+        if abs(phase[0] - scored[0][1]) + abs(phase[1] - scored[0][2]) > 0.35:
+            seeds.append(phase)
+
+    for su, sv in seeds[:3]:
+        try:
+            recs = _gn_refine(a, b, (su, sv), cx, cy)
+        except Exception:
+            continue
+        for u, v in recs:
+            if not (np.isfinite(u) and np.isfinite(v)):
+                continue
+            if abs(u) > 11.2 or abs(v) > 11.2:
+                continue
+            z = _central_zncc(a, bspl0, u, v, cx, cy, 7.5)
+            if np.isfinite(z) and z > best_z + 1e-4:
+                best_u, best_v, best_z = float(u), float(v), float(z)
+
+    if best_z < phase_z + 0.0015:
+        best_u, best_v = phase
+    if not (np.isfinite(best_u) and np.isfinite(best_v)):
+        best_u, best_v = phase
+    return float(np.clip(best_u, -11.5, 11.5)), float(np.clip(best_v, -11.5, 11.5))

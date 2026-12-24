@@ -1,0 +1,20 @@
+time,program,sha256,score,ms per call
+2026-12-17 02:57:15,r1_pair_kernel_newton.py,ad923ed9a0d6,23.13,35.7
+2026-12-17 03:06:06,r01_cmax_fft_newton.py,dd660cf30270,7.66,19.1
+2026-12-17 03:17:22,r04_cmax_lepski_chain.py,4c07bc0dd1d8,5.74,23.7
+2026-12-17 03:23:52,r07_cmax_lepski_sharp.py,09c75790b10b,6.10,43.1
+2026-12-17 03:34:05,r09_cmax_softlepski_fast.py,5eecafbab209,4.43,23.7
+2026-12-17 03:49:04,r10_cmax_softlepski_4scales.py,37e96650c29d,4.79,25.4
+2026-12-17 04:00:12,r11_cmax_softlepski_lean.py,6148b4887064,4.44,14.8
+2026-12-17 04:05:06,r12_cmax_softlepski_offgrid_taper.py,50e98141221c,4.59,19.4
+2026-12-17 04:18:28,r13_cmax_softlepski_2win.py,6223a4c6b810,4.95,15.9
+2026-12-17 04:29:36,r14_cmax_softlepski_shrink.py,1462dd6b03b1,4.69,26.4
+2026-12-17 04:35:41,r15_repeat_of_r11.py,e56201fee58f,4.44,12.5
+2026-12-17 04:49:10,r16_cmax_softlepski_shrink_k35.py,e000c4a9f4a6,4.73,30.7
+2026-12-17 04:55:09,r17_cmax_softlepski_strict.py,008e00288423,4.34,14.6
+2026-12-17 04:55:25,r18_cmax_softlepski_stricter.py,c774e5a350f7,4.35,16.2
+2026-12-17 05:00:35,r19_cmax_softlepski_strict_offgrid.py,81ab7982bb02,4.45,22.7
+2026-12-17 05:01:01,r20_cmax_softlepski_strict_shrink.py,dc2dab7487c6,4.53,19.4
+2026-12-17 05:01:27,r21_cmax_softlepski_strict_4win.py,c7e78457f5ac,4.89,17.2
+2026-12-17 05:01:47,r22_cmax_softlepski_strict_s10.py,b95b6bde1f6b,4.73,15.1
+2026-12-17 05:02:10,r23_cmax_softlepski_strict_taper.py,0f8e8ca87349,4.43,16.2

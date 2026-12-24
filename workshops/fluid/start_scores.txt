@@ -1,0 +1,27 @@
+
+s1_blend_of_windows.py: JUDGED ERROR 0.3170 px   (worst of the three ways: way 1 0.3170, way 2 0.3045, way 3 0.2892; 56.7 ms per call, failed calls 0 of 315)
+   recordings                               way 1   way 2   way 3   response  split   leak   (parts for the worst way)
+   unsteady jet (strong vortices)           0.156   0.155   0.157   0.079     0.255   0.017
+   turbulent jet (dense, mild gradients)    0.206   0.204   0.198   0.041     0.309   0.012
+   jet exit, many particles                 0.397   0.375   0.350   0.590     0.481   0.191
+   jet exit, few particles                  0.384   0.361   0.321   0.462     0.571   0.047
+   jet exit, lens aperture varied           0.387   0.373   0.362   0.542     0.503   0.378
+   single recordings: F001 0.176  F005 0.135  H015 0.261  H016 0.124  H017 0.233  B008 0.410  B009 0.401  B010 0.379  B011 0.438  B012 0.329  B013 0.560  B014 0.412  B015 0.311  B016 0.267
+
+s2_translation_affine_blend.py: JUDGED ERROR 0.3234 px   (worst of the three ways: way 1 0.3234, way 2 0.3180, way 3 0.3176; 23.6 ms per call, failed calls 0 of 315)
+   recordings                               way 1   way 2   way 3   response  split   leak   (parts for the worst way)
+   unsteady jet (strong vortices)           0.170   0.171   0.172   0.067     0.259   0.098
+   turbulent jet (dense, mild gradients)    0.185   0.184   0.184   0.028     0.320   0.074
+   jet exit, many particles                 0.437   0.425   0.419   0.463     0.695   0.146
+   jet exit, few particles                  0.418   0.403   0.408   0.327     0.771   0.330
+   jet exit, lens aperture varied           0.372   0.369   0.370   0.176     0.652   0.217
+   single recordings: F001 0.207  F005 0.134  H015 0.175  H016 0.114  H017 0.265  B008 0.407  B009 0.577  B010 0.327  B011 0.569  B012 0.267  B013 0.507  B014 0.338  B015 0.345  B016 0.297
+
+s3_multipass_deformation.py: JUDGED ERROR 0.3988 px   (worst of the three ways: way 1 0.3988, way 2 0.3973, way 3 0.3780; 61.3 ms per call, failed calls 0 of 315)
+   recordings                               way 1   way 2   way 3   response  split   leak   (parts for the worst way)
+   unsteady jet (strong vortices)           0.236   0.238   0.237   0.137     0.264   0.134
+   turbulent jet (dense, mild gradients)    0.225   0.223   0.223   0.182     0.174   0.060
+   jet exit, many particles                 0.481   0.479   0.479   0.600     0.294   0.383
+   jet exit, few particles                  0.561   0.563   0.512   0.591     0.382   0.397
+   jet exit, lens aperture varied           0.468   0.463   0.422   0.485     0.258   0.341
+   single recordings: F001 0.250  F005 0.222  H015 0.155  H016 0.206  H017 0.315  B008 0.430  B009 0.514  B010 0.499  B011 0.680  B012 0.443  B013 0.545  B014 0.614  B015 0.347  B016 0.364

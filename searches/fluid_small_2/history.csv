@@ -1,0 +1,23 @@
+time,program,sha256,score,ms per call
+2026-12-17 05:24:10,c1_affine_lucas_kanade.py,5baaf55b6ee3,0.2489,7.6
+2026-12-17 05:27:51,r01_normalized_lk.py,fb98ebaecdf9,0.2032,7.4
+2026-12-17 05:44:29,r02_soft_multipeak.py,0c665723c030,0.2214,10.1
+2026-12-17 06:13:37,r03_iter_correlation.py,42cfaa09504b,0.1982,3.4
+2026-12-17 06:18:32,r04_shrinking_translation_lk.py,3b549287a64a,0.2297,10.5
+2026-12-17 06:19:54,r05_lk_then_deformed_correlation.py,35472b5cbff1,0.2026,13.0
+2026-12-17 06:34:05,r06_model_choice_blend.py,31e353674323,0.1945,11.3
+2026-12-17 06:40:32,r07_blend_sigma7.py,f50f42d2357b,0.1917,11.8
+2026-12-17 06:41:56,r08_blend_sigma9.py,f31f9299eb65,0.1947,13.2
+2026-12-17 06:50:28,r09_symmetric_init.py,811996300419,0.1879,12.0
+2026-12-17 06:51:44,r10_symmetric_refine.py,0d4422d487ef,0.1874,13.6
+2026-12-17 06:53:20,r11_adaptive_window.py,e5e30e831445,0.1856,14.6
+2026-12-17 07:00:42,r12_multistart_shear.py,40acf577bd03,0.1630,24.9
+2026-12-17 07:10:55,r14_five_shear_starts.py,cd216731c63b,0.1634,18.7
+2026-12-17 07:19:53,r15_disc_search.py,b0ceeff5573b,0.1708,20.0
+2026-12-17 07:28:58,r16_second_layer_starts.py,13027f2b7466,0.1571,26.3
+2026-12-17 07:34:13,r17_fast_final.py,39a9c4babdd2,0.1571,17.4
+2026-12-17 07:42:09,r18_cross_shear_starts.py,3b8fa4d1282b,0.1603,27.5
+2026-12-17 07:47:24,r19_simplest_start_margin.py,c2445935e94d,0.1566,25.9
+2026-12-17 07:50:12,r20_margin12.py,2737d4ca7466,0.1580,19.7
+2026-12-17 07:54:11,r21_second_layer_30.py,a8b6b3522ce3,0.1566,44.1
+2026-12-17 07:58:27,r22_wider_uniform_window.py,17f5bd227877,0.1568,52.8

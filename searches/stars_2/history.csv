@@ -1,0 +1,14 @@
+time,program,sha256,score,ms per call
+2026-12-18 01:53:22,r01_symmetric_min.py,17de59e0d0bc,0.1843,0.3
+2026-12-18 02:08:14,r02_symmetric_clutter_filter.py,a5ef4d46c46f,0.1825,1.7
+2026-12-18 02:24:46,r03_median_of_three.py,528c7da3043b,0.1770,101.7
+2026-12-18 02:40:51,r04_median_of_three_fast.py,056fe136a290,0.1770,72.3
+2026-12-18 02:49:25,r05_median_with_core_deblend.py,e0904324afe9,0.1708,86.9
+2026-12-18 03:04:37,r06_core_deblend_single.py,678685299839,0.1752,26.3
+2026-12-18 03:43:35,r07_deblend_then_median.py,6cd79382db6a,0.1706,54.4
+2026-12-18 03:54:42,r08_core_deblend_strict.py,5e291f9c6058,0.1762,38.9
+2026-12-18 04:00:35,r09_deblend_then_median_mid.py,04703db28a7f,0.1694,63.4
+2026-12-18 04:19:13,r10_deblend_median_clutter2.py,5667e39d2060,0.1704,54.2
+2026-12-18 04:22:52,r11_deblend_then_median_loose.py,3d8685c147d4,0.1706,42.0
+2026-12-18 04:38:08,r12_core_deblend_mid_single.py,7805666a8a0b,0.1749,27.3
+2026-12-18 04:45:40,r13_deblend_median_local_fit.py,efbaf4bca00f,0.1703,91.4

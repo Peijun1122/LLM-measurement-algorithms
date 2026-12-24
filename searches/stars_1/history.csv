@@ -1,0 +1,5 @@
+time,program,sha256,score,ms per call
+2026-12-17 16:49:57,r01_scene_fit_shape_terms.py,ebe0059b2b0d,0.2005,102.7
+2026-12-17 16:50:30,r02_mismatch_aware_clean_adaptive_gls.py,ac69d1f83318,0.1763,61.2
+2026-12-17 17:19:15,r04_less_cleaning_joint_fit.py,7bca6905ab06,0.1724,138.7
+2026-12-17 17:59:57,r06_core_error_term.py,67d8df809ed0,0.1690,29.4

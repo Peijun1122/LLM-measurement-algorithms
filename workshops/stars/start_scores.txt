@@ -1,0 +1,77 @@
+
+h1_aperture.py: JUDGED ERROR 0.2724   (0.4 ms per call, failed calls 0, 300 windows; fractions of the star's light, at most 1 each)
+   windows                    judged  median    bias     push   split
+   cluster 1                  0.173   0.128   +0.004   0.011   0.052   (100)
+   cluster 2                  0.329   0.227   +0.019   0.022   0.074   (100)
+   cluster 3                  0.315   0.257   +0.037   0.013   0.034   (100)
+   bright stars               0.217   0.148   +0.026   0.018   0.013   (102)
+   faint stars                0.296   0.248   -0.003   0.013   0.118   (99)
+   most crowded third         0.482   0.462   +0.036   0.015   0.108   (102)
+   least crowded third        0.095   0.079   +0.013   0.014   0.013   (99)
+   worst windows (index: judged): 129: 1.00, 128: 1.00, 235: 1.00, 170: 1.00, 221: 1.00, 264: 0.93
+
+h2_profile_fit.py: JUDGED ERROR 0.2078   (0.1 ms per call, failed calls 0, 300 windows; fractions of the star's light, at most 1 each)
+   windows                    judged  median    bias     push   split
+   cluster 1                  0.146   0.094   -0.037   0.022   0.062   (100)
+   cluster 2                  0.247   0.178   -0.059   0.052   0.077   (100)
+   cluster 3                  0.230   0.165   -0.042   0.024   0.038   (100)
+   bright stars               0.166   0.102   -0.036   0.044   0.012   (102)
+   faint stars                0.230   0.185   -0.040   0.025   0.136   (99)
+   most crowded third         0.363   0.339   -0.041   0.031   0.120   (102)
+   least crowded third        0.085   0.068   -0.026   0.032   0.014   (99)
+   worst windows (index: judged): 245: 1.00, 186: 1.00, 221: 0.91, 260: 0.90, 170: 0.86, 176: 0.82
+
+h4_professional_groups.py: JUDGED ERROR 0.2235   (9.2 ms per call, failed calls 0, 300 windows; fractions of the star's light, at most 1 each)
+   windows                    judged  median    bias     push   split
+   cluster 1                  0.138   0.087   +0.014   0.024   0.045   (100)
+   cluster 2                  0.277   0.194   +0.037   0.059   0.072   (100)
+   cluster 3                  0.256   0.181   +0.061   0.035   0.032   (100)
+   bright stars               0.184   0.121   +0.038   0.046   0.011   (102)
+   faint stars                0.243   0.191   +0.021   0.037   0.110   (99)
+   most crowded third         0.403   0.340   +0.121   0.043   0.103   (102)
+   least crowded third        0.081   0.059   +0.020   0.033   0.012   (99)
+   worst windows (index: judged): 129: 1.00, 235: 1.00, 245: 1.00, 176: 1.00, 170: 1.00, 128: 0.98
+
+s1_fit_all_stars.py: JUDGED ERROR 0.2027   (102.4 ms per call, failed calls 0, 300 windows; fractions of the star's light, at most 1 each)
+   windows                    judged  median    bias     push   split
+   cluster 1                  0.122   0.070   +0.014   0.034   0.059   (100)
+   cluster 2                  0.248   0.176   +0.008   0.124   0.092   (100)
+   cluster 3                  0.238   0.205   +0.034   0.071   0.045   (100)
+   bright stars               0.179   0.128   -0.007   0.125   0.035   (102)
+   faint stars                0.228   0.171   +0.042   0.041   0.123   (99)
+   most crowded third         0.354   0.283   +0.142   0.072   0.119   (102)
+   least crowded third        0.096   0.053   -0.003   0.083   0.026   (99)
+   worst windows (index: judged): 245: 1.00, 221: 1.00, 129: 1.00, 176: 1.00, 186: 1.00, 235: 0.86
+
+s2_clean_then_filter.py: JUDGED ERROR 0.1926   (37.7 ms per call, failed calls 0, 300 windows; fractions of the star's light, at most 1 each)
+   windows                    judged  median    bias     push   split
+   cluster 1                  0.148   0.124   +0.009   0.040   0.112   (100)
+   cluster 2                  0.239   0.188   -0.004   0.119   0.107   (100)
+   cluster 3                  0.191   0.117   +0.011   0.042   0.060   (100)
+   bright stars               0.166   0.130   -0.010   0.099   0.022   (102)
+   faint stars                0.216   0.166   +0.031   0.043   0.206   (99)
+   most crowded third         0.306   0.259   +0.061   0.064   0.179   (102)
+   least crowded third        0.112   0.103   -0.005   0.067   0.027   (99)
+   worst windows (index: judged): 221: 1.00, 129: 1.00, 245: 1.00, 186: 1.00, 176: 1.00, 260: 0.95
+
+s3_correlated_noise_filter.py: JUDGED ERROR 0.1972   (0.9 ms per call, failed calls 0, 300 windows; fractions of the star's light, at most 1 each)
+   windows                    judged  median    bias     push   split
+   cluster 1                  0.153   0.127   -0.011   0.040   0.112   (100)
+   cluster 2                  0.243   0.195   -0.040   0.117   0.107   (100)
+   cluster 3                  0.196   0.122   -0.015   0.040   0.059   (100)
+   bright stars               0.169   0.130   -0.033   0.097   0.022   (102)
+   faint stars                0.221   0.177   +0.017   0.043   0.207   (99)
+   most crowded third         0.307   0.262   +0.012   0.062   0.180   (102)
+   least crowded third        0.118   0.108   -0.020   0.066   0.026   (99)
+   worst windows (index: judged): 129: 1.00, 245: 1.00, 186: 1.00, 221: 1.00, 176: 1.00, 260: 0.85
+
+s4_clean_then_adaptive_filter.py: JUDGED ERROR 0.1820   (41.3 ms per call, failed calls 0, 300 windows; fractions of the star's light, at most 1 each)
+   windows                    judged  median    bias     push   split
+   cluster 1                  0.125   0.099   +0.005   0.033   0.082   (100)
+   cluster 2                  0.235   0.188   +0.006   0.118   0.104   (100)
+   cluster 3                  0.185   0.127   +0.012   0.046   0.060   (100)
+   bright stars               0.168   0.134   -0.013   0.101   0.022   (102)
+   faint stars                0.198   0.140   +0.034   0.040   0.174   (99)
+   most crowded third         0.299   0.224   +0.061   0.065   0.167   (102)
+   least crowded third        0.102   0.090   -0.008   0.062   0.024   (99)
+   worst windows (index: judged): 221: 1.00, 245: 1.00, 129: 1.00, 176: 1.00, 186: 0.90, 260: 0.83

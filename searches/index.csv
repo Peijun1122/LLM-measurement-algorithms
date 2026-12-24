@@ -1,0 +1,34 @@
+search,field,score that the model saw,model,remark,judged programs,champion under that score,its score,sha256 of the champion,tool calls,first entry,last entry
+fluid_small_1,fluid,known changes,Claude Opus 5.5,48 x 48 pixel windows,21,r30_ensemble_linear_clip.py,0.2045,cddb45603377a17ec49dc813317078b0237e4f534bc2113b4565c5cc483261c0,96,2026-12-16T17:56:06,2026-12-16T19:18:30
+fluid_small_2,fluid,known changes,Claude Opus 5.5,48 x 48 pixel windows,21,r19_simplest_start_margin.py,0.1566,c2445935e94dd52de4d6c79a368369c97de32318e6010f5e07b4feae2d395e5d,165,2026-12-16T21:23:14,2026-12-16T23:59:58
+events_1,events,known changes,Claude Opus 5.5,,18,r17_cmax_softlepski_strict.py,4.34,008e00288423c78ccc1e6a1ea13270e2838961052856de2a9b197fa74cdf0aca,157,2026-12-16T18:57:38,2026-12-16T21:02:30
+events_2,events,known changes,Claude Opus 5.5,,24,r21_cmax_lepski_fast.py,4.94,b6e10de20417b4b1e824a655acb7ff8e2b5e1b43b62145fa644c5a50caa46f96,145,2026-12-16T21:23:14,2026-12-16T22:49:27
+spectra_1,spectra,known changes,Claude Opus 5.5,,18,r18_cauchywin.py,16.90,74c5cc52995a2b5bf0be6f54f3652133bc01a368cacc438ed0f77236df04b6bd,83,2026-12-16T23:17:56,2026-12-16T23:46:08
+fluid_1,fluid,known changes,Claude Opus 5.5,"128 x 128 pixel windows, displacements made in one way; with the worst of three ways the champion is r15_exact_gradient_fast",16,r16_sinc_upsampled_warp.py,0.1199,cee1d0981c29ca7905f6e1328d8cebf2b557b05356e49eaf8f8abf832723951a,272,2026-12-17T00:32:14,2026-12-17T04:38:52
+stars_earlier_exam,stars,known changes,Claude Opus 5.5,earlier exam with artificial stars,8,r15_deblend_adaptive_jointgls.py,0.1270,329bc2e1f32a979c7392f1ad9b7b7e588aa95d2d05f4f9482632b0ce40779223,126,2026-12-17T01:31:27,2026-12-17T03:31:47
+stars_1,stars,known changes,Claude Opus 5.5,,4,r06_core_error_term.py,0.1690,67d8df809ed050a15cfd1636bfc49bdaf1a93387a2588a92a772195dc7abfe4d,145,2026-12-17T08:09:43,2026-12-17T10:00:14
+fluid_hour,fluid,known changes,Claude Opus 5.5,60 minutes,14,r16_pf05_softer.py,0.2546,00d2b2f6284c792362f006091254cb25ceaeaf98d862d09d332d1c85afa3b949,60,2026-12-17T13:48:48,2026-12-17T14:41:39
+fluid_hour_usual,fluid,usual score,Claude Opus 5.5,60 minutes,24,r21_fast.py,0.29740,a62da1d109ab2dba05229c843f2d1977e7e11b8ab48dd42e1adb7b9fcb8222ea,43,2026-12-17T13:48:48,2026-12-17T14:03:00
+fluid_deepseek,fluid,known changes,DeepSeek-V4.1-Flash,24 turns,21,r24.py,0.2920,d8f33aadf69a04e92220957fae32e19da20deed222d7d31f33a123748e975643,0,2026-12-17 21:18:22,2026-12-17 23:22:24
+fluid_deepseek_usual,fluid,usual score,DeepSeek-V4.1-Flash,24 turns,24,r09.py,0.29690,e72616daa9808fe87b9446111951ca2706bce9e125c174487fb437523482954d,0,2026-12-17 21:13:38,2026-12-17 21:59:02
+events_hour,events,known changes,Claude Opus 5.5,60 minutes,23,r20_gauss17_superg18.py,8.82,a932752ff62383d7eb5264f830b1f4818f2eeb2683cbdd8932d37a1ce792ccce,63,2026-12-17T13:41:14,2026-12-17T14:22:24
+events_hour_usual,events,usual score,Claude Opus 5.5,60 minutes,23,r21_gradobj_quick.py,0.71923,0eedbeab5f5421a4f90ea2b50c8a0cd336736efc9e7410240f2d5ccdae1fd824,44,2026-12-17T13:41:14,2026-12-17T13:58:15
+events_deepseek,events,known changes,DeepSeek-V4.1-Flash,24 turns,23,r24.py,8.47,fb24ba75a3a5e5b000efe48b9a21740fb7c66c7a2dae4908bf21250fde0b63a9,0,2026-12-17 21:17:14,2026-12-18 00:05:46
+events_deepseek_usual,events,usual score,DeepSeek-V4.1-Flash,24 turns,23,r21.py,0.72670,e5a86dafbc175cea5e9c78bd2cb23cb1b838a3e0998d7b644f197c63908b2328,0,2026-12-17 21:13:26,2026-12-17 23:53:43
+spectra_hour,spectra,known changes,Claude Opus 5.5,60 minutes,24,r22_lowpass07.py,16.68,27754dfda142b8990b2032d889861a0ccbed2cfe5df279cf404be88f73a69d5e,37,2026-12-17T13:24:52,2026-12-17T13:39:57
+spectra_hour_usual,spectra,usual score,Claude Opus 5.5,60 minutes,23,r17_telluric_fit.py,0.01923,47351ad367926bf0502c5af9b331956ecb91eaad44da4598d57758e4279620bb,36,2026-12-17T13:24:52,2026-12-17T13:37:11
+spectra_deepseek,spectra,known changes,DeepSeek-V4.1-Flash,24 turns,22,r13.py,34.60,48e1244d41e8ba38b840bea10e687317fd45f3385ef94b725fe44e5babfc8191,0,2026-12-17 21:12:24,2026-12-17 22:11:22
+spectra_deepseek_usual,spectra,usual score,DeepSeek-V4.1-Flash,24 turns,23,r01.py,0.01926,dc3b2869466049c053e8b5c5c65e1076d96d4ceef6f826a12d6ba7412ffab58e,0,2026-12-17 21:11:45,2026-12-17 21:58:55
+stars_hour,stars,known changes,Claude Opus 5.5,60 minutes,23,r22_combined.py,0.1706,73c17bac488c5992b3aea881986a55ae633bdd0913e688da1ab1a2a74f4ecd2f,32,2026-12-17T13:24:52,2026-12-17T13:49:35
+stars_hour_usual,stars,usual score,Claude Opus 5.5,60 minutes,24,r24_passes_converge.py,0.18276,1502ff6a7bc633d14a05c64294c19d7c5306aacfccb2208e84efae261f7bafed,49,2026-12-17T13:24:52,2026-12-17T13:41:11
+stars_deepseek,stars,known changes,DeepSeek-V4.1-Flash,24 turns,23,r22.py,0.1782,91b9ac4bc5986c88adcacd9270046b25266d3c37de95114bbc96764872db07bd,0,2026-12-17 21:14:23,2026-12-17 22:28:16
+stars_deepseek_usual,stars,usual score,DeepSeek-V4.1-Flash,24 turns,22,r23.py,0.17173,758683764631ec46c28a53e568b6ce0357dd63b9ca5665b617a4a5ac6cfddaa3,0,2026-12-17 21:13:53,2026-12-17 22:12:38
+fluid_2,fluid,known changes,Claude Opus 5.5,no time limit,16,r16_wider_highpass.py,0.1721,ff00506930c5d660fc2c9220846505806f4664fc330f61b85b4c561bf1043073,424,2026-12-17T16:45:17,2026-12-18T01:28:03
+fluid_3,fluid,known changes,Claude Opus 5.5,no time limit,12,r10_robust_final_correlation.py,0.1696,744662dbadabafd6e23971852df2ef4f3716953b6117d67bb3a7f3b793f32382,257,2026-12-17T16:45:17,2026-12-17T23:08:03
+fluid_4,fluid,known changes,Claude Opus 5.5,no time limit,13,r16_fwd_bwd.py,0.1364,9fce4ecdf67db0ce8c27a3ba1f4edf797f43a7e3feb414d28e8eb883605e6b5c,324,2026-12-17T16:45:17,2026-12-18T02:07:46
+events_3,events,known changes,Claude Opus 5.5,no time limit,11,r22_cm_all_events.py,3.57,222a8f1664ceb2bc6505cdfe8eb3e962efb5799f6ece4de07dacf033ad6c48cc,173,2026-12-17T16:45:17,2026-12-17T19:16:30
+events_4,events,known changes,Claude Opus 5.5,no time limit,16,r13_gauss_gate.py,3.17,c6e2181ec9fe6a37b1a18e5543604b61e030e02b223b9882723f05c47346f979,300,2026-12-17T16:45:17,2026-12-18T00:22:52
+spectra_2,spectra,known changes,Claude Opus 5.5,no time limit,13,r18_lowpass1.py,15.99,c076da47932dbff12057b49533c0a28b9a416c224e123340a4340c6fcbc43855,193,2026-12-17T17:00:20,2026-12-17T18:57:07
+stars_2,stars,known changes,Claude Opus 5.5,no time limit,13,r09_deblend_then_median_mid.py,0.1694,04703db28a7f4138691e5c84f3569ee14c45911ab106bb19869acec25e652ebf,213,2026-12-17T17:00:20,2026-12-17T20:46:53
+events_long_1,events,known changes,Claude Opus 5.5,"no time limit, 128 x 128 pixels and 200 ms of events",15,r15_select22_chain26.py,1.96,fb385e87e9756d99e6a2c569fd2b7b6f6063b2df81b0213eb7df8edc26fb6dd6,254,2026-12-17T19:19:35,2026-12-18T01:49:54
+events_long_2,events,known changes,Claude Opus 5.5,"no time limit, 128 x 128 pixels and 200 ms of events",19,r54_sharp05.py,1.48,51d9b91faf6f4377616518114d92b7b5d0fe9f9046c2ef6bbe0fa927678053aa,349,2026-12-17T19:19:35,2026-12-18T03:21:34

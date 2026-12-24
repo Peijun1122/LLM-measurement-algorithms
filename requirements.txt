@@ -1,0 +1,10 @@
+numpy
+scipy
+# only for the recordings
+h5py
+hdf5plugin
+opencv-python
+pillow
+# only for the rivals
+openpiv==0.27.1
+photutils==3.1.1

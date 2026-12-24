@@ -1,0 +1,25 @@
+time,program,sha256,score,ms per call
+2026-12-17 05:35:34,r02_windowed_cmax_fast.py,ffcf07bb693f,7.54,70.2
+2026-12-17 05:44:30,r04_cmax_batched.py,6efa8cef3360,8.75,36.3
+2026-12-17 05:50:47,r05_cmax_window11.py,8f1171484065,7.02,52.8
+2026-12-17 05:51:22,r06_cmax_window17.py,d6dc9a0e19e4,8.40,52.3
+2026-12-17 05:54:20,r07_cmax_window8.py,2e48b066f599,9.17,56.8
+2026-12-17 05:54:55,r08_cmax_square_flattop.py,dc0a8734c012,7.66,56.7
+2026-12-17 06:00:41,r09_cmax_square_finescale.py,f9233eec463e,7.01,45.5
+2026-12-17 06:06:17,r10_cmax_adaptive_window800.py,d3fee4c0407c,5.93,64.3
+2026-12-17 06:07:00,r11_cmax_adaptive_window1500.py,3c1e7af4f990,6.37,72.9
+2026-12-17 06:10:14,r12_cmax_adaptive_fastgrid.py,6b2950093ead,7.08,50.0
+2026-12-17 06:10:42,r13_cmax_adaptive_kmax135.py,b8c33bfb9c58,7.17,53.5
+2026-12-17 06:19:11,r15_cmax_smooth_adaptive.py,a6738429add9,5.83,46.2
+2026-12-17 06:21:42,r16_cmax_slicecorr_start.py,3fe5843838df,5.55,70.0
+2026-12-17 06:26:34,r17_cmax_slicecorr_fast.py,2196497c6836,5.66,40.7
+2026-12-17 06:27:09,r18_cmax_lepski_window.py,f117b541b18a,5.40,49.7
+2026-12-17 06:29:34,r19_cmax_lepski_n1500.py,7604167ef023,5.48,40.2
+2026-12-17 06:30:29,r20_cmax_lepski_n1500_fullcheck.py,be3ea07980d5,5.14,61.3
+2026-12-17 06:35:49,r21_cmax_lepski_fast.py,b6e10de20417,4.94,62.6
+2026-12-17 06:38:24,r22_cmax_lepski_lean.py,06866d7d9a2f,5.75,28.4
+2026-12-17 06:39:15,r23_cmax_lepski_lean_recal.py,653ddaf34168,5.48,28.2
+2026-12-17 06:41:16,r24_cmax_lepski_coarse7.py,370ad7df2774,5.17,44.9
+2026-12-17 06:42:53,r25_cmax_lepski_d15.py,16e50e0a5485,5.14,37.0
+2026-12-17 06:46:47,r26_cmax_lepski_smoothstart.py,a48c9d08eefd,4.99,69.4
+2026-12-17 06:49:02,r27_cmax_lepski_smoothstart_lean.py,016793f6eb4f,5.01,60.2

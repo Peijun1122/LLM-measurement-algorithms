@@ -1,0 +1,252 @@
+import numpy as np
+from scipy import ndimage as nd
+
+
+def _prep(I, G):
+    D = np.asarray(I, float) - np.asarray(G, float)
+    D -= np.median(D)
+    D -= nd.gaussian_filter(D, 5.0, mode="reflect")
+    D -= np.median(D)
+    s = 1.4826 * np.median(np.abs(D)) + 1e-6
+    D /= s
+    return np.clip(D, -8.0, 8.0)
+
+
+def _sub(l, m, r):
+    d = l - 2.0 * m + r
+    if d < -1e-10:
+        return float(np.clip(0.5 * (l - r) / d, -0.55, 0.55))
+    if l > 1e-9 and m > 1e-9 and r > 1e-9:
+        dl = np.log(l) - 2.0 * np.log(m) + np.log(r)
+        if dl < -1e-10:
+            return float(np.clip(0.5 * (np.log(l) - np.log(r)) / dl,
+                                 -0.55, 0.55))
+    return 0.0
+
+
+def _peak(C, R):
+    n = C.shape[0]
+    cn = n // 2
+    R = min(R, cn - 1)
+    S = C[cn - R:cn + R + 1, cn - R:cn + R + 1]
+    jj, ii = np.unravel_index(np.argmax(S), S.shape)
+    j = jj + cn - R
+    i = ii + cn - R
+    c0 = float(C[j, i])
+    if c0 <= 0.0:
+        return None
+    dx = _sub(float(C[j, i - 1]), c0, float(C[j, i + 1]))
+    dy = _sub(float(C[j - 1, i]), c0, float(C[j + 1, i]))
+    med = float(np.median(C))
+    mad = 1.4826 * float(np.median(np.abs(C - med))) + 1e-9
+    z = (c0 - med) / mad
+    rad = float(np.hypot(i - cn, j - cn))
+    return float(i - cn + dx), float(j - cn + dy), c0, z, rad
+
+
+def _corr_peak(a, b, w, R):
+    fa = np.fft.fft2(a * w)
+    fb = np.fft.fft2(b)
+    C = np.fft.fftshift(np.fft.ifft2(np.conj(fa) * fb).real)
+    return _peak(C, R)
+
+
+def _global_init(A, B, sig):
+    n = A.shape[0]
+    c = (n - 1) / 2.0
+    Y, X = np.mgrid[:n, :n].astype(float)
+    w = np.exp(-((X - c) ** 2 + (Y - c) ** 2) / (2.0 * sig * sig))
+    p1 = _corr_peak(A, B, w, 12)
+    p2 = _corr_peak(B, A, w, 12)
+    if p1 is None or p2 is None:
+        return 0.0, 0.0
+    u = 0.5 * (p1[0] - p2[0])
+    v = 0.5 * (p1[1] - p2[1])
+    if not (np.isfinite(u) and np.isfinite(v)):
+        return 0.0, 0.0
+    return float(np.clip(u, -10.5, 10.5)), float(np.clip(v, -10.5, 10.5))
+
+
+def _count_particles(P):
+    mx = nd.maximum_filter(P, size=3, mode="nearest")
+    return int(np.sum((P == mx) & (P > 3.8)))
+
+
+_L = 7
+_NN = _L * _L
+_GN = np.linspace(-30.0, 30.0, _L)
+
+
+def _basis(dx, dy):
+    dx = np.asarray(dx, float).ravel()
+    dy = np.asarray(dy, float).ravel()
+    tx = np.clip((dx + 30.0) / 10.0, 0.0, 6.0)
+    ty = np.clip((dy + 30.0) / 10.0, 0.0, 6.0)
+    ix = np.floor(tx).astype(int)
+    iy = np.floor(ty).astype(int)
+    fx = tx - ix
+    fy = ty - iy
+    ix1 = np.minimum(ix + 1, 6)
+    iy1 = np.minimum(iy + 1, 6)
+    m = len(tx)
+    Bm = np.zeros((m, _NN), float)
+    row = np.arange(m)
+    np.add.at(Bm, (row, iy * _L + ix), (1.0 - fy) * (1.0 - fx))
+    np.add.at(Bm, (row, iy * _L + ix1), (1.0 - fy) * fx)
+    np.add.at(Bm, (row, iy1 * _L + ix), fy * (1.0 - fx))
+    np.add.at(Bm, (row, iy1 * _L + ix1), fy * fx)
+    return Bm
+
+
+def _make_stencils():
+    rows = []
+
+    def add(entries):
+        v = np.zeros(_NN, float)
+        for idx, val in entries:
+            v[idx] += val
+        rows.append(v)
+
+    for iy in range(_L):
+        for ix in range(_L - 2):
+            add(((iy * _L + ix, 1.0),
+                 (iy * _L + ix + 1, -2.0),
+                 (iy * _L + ix + 2, 1.0)))
+    for iy in range(_L - 2):
+        for ix in range(_L):
+            add(((iy * _L + ix, 1.0),
+                 ((iy + 1) * _L + ix, -2.0),
+                 ((iy + 2) * _L + ix, 1.0)))
+    for iy in range(_L - 1):
+        for ix in range(_L - 1):
+            add(((iy * _L + ix, 0.5),
+                 ((iy + 1) * _L + ix, -0.5),
+                 (iy * _L + ix + 1, -0.5),
+                 ((iy + 1) * _L + ix + 1, 0.5)))
+    return np.asarray(rows, float)
+
+
+_ST = _make_stencils()
+
+
+def _patch_residual(Aw, Bw, cx, cy, N, R):
+    h = N // 2
+    y0, y1 = cy - h, cy + h + 1
+    x0, x1 = cx - h, cx + h + 1
+    if y0 < 0 or x0 < 0 or y1 > Aw.shape[0] or x1 > Aw.shape[1]:
+        return 0.0, 0.0, 0.0, 0.0
+    pa = Aw[y0:y1, x0:x1]
+    pb = Bw[y0:y1, x0:x1]
+    win = np.outer(np.hanning(N), np.hanning(N))
+    a = (pa - pa.mean()) * win
+    b = (pb - pb.mean()) * win
+    ea = float(np.sum(a * a)) + 1e-12
+    eb = float(np.sum(b * b)) + 1e-12
+    fa = np.fft.rfft2(a)
+    fb = np.fft.rfft2(b)
+    C = np.fft.fftshift(np.fft.irfft2(np.conj(fa) * fb, s=a.shape))
+    pk = _peak(C, R)
+    if pk is None:
+        return 0.0, 0.0, 0.0, 0.0
+    du, dv, c0, z, rad = pk
+    corr = c0 / np.sqrt(ea * eb)
+    qz = float(np.clip((z - 2.2) / 7.0, 0.0, 1.0))
+    qc = float(np.clip((corr - 0.05) / 0.22, 0.0, 1.0))
+    edge = 1.0 if rad < R - 0.9 else 0.25
+    wgt = edge * min(1.15, (0.5 * qz + 0.5 * qc) * (0.3 + 0.7 * qc))
+    return du, dv, wgt, corr
+
+
+def estimate(A, B, G):
+    PA = _prep(A, G)
+    PB = _prep(B, G)
+    n = PA.shape[0]
+    c = (n - 1) / 2.0
+
+    cnt = 0.5 * (_count_particles(PA) + _count_particles(PB))
+    dens = 100.0 * cnt / float(PA.size)
+
+    sig_corr = float(np.clip(9.0 * np.sqrt(3.0 / max(dens, 0.6)),
+                             12.0, 20.0))
+    u0, v0 = _global_init(PA, PB, sig_corr)
+
+    Y, X = np.mgrid[:n, :n].astype(float)
+    Bfull = _basis(X - c, Y - c)
+
+    n_adapt = int(round(np.sqrt(1100.0 / max(dens, 0.35))))
+    if n_adapt % 2 == 0:
+        n_adapt += 1
+    n_adapt = int(np.clip(n_adapt, 17, 35))
+    n2 = int(np.clip(max(25, n_adapt), 25, 37))
+    if n2 % 2 == 0:
+        n2 += 1
+
+    passes = ((41, 11, 1.40), (n2, 8, 1.00), (n_adapt, 5, 0.65))
+    ac = nd.spline_filter(PA, order=3, mode="mirror")
+    bc = nd.spline_filter(PB, order=3, mode="mirror")
+
+    cu = np.full(_NN, u0, float)
+    cv = np.full(_NN, v0, float)
+
+    xg, yg = np.meshgrid(_GN, _GN)
+    nodes_dx = xg.ravel()
+    nodes_dy = yg.ravel()
+    node_ix = np.rint(c + nodes_dx).astype(int)
+    node_iy = np.rint(c + nodes_dy).astype(int)
+    spatial_w = np.exp(-(nodes_dx ** 2 + nodes_dy ** 2) /
+                       (2.0 * 27.0 * 27.0))
+
+    lam0 = float(np.clip(0.025 + 0.07 / max(dens, 0.4), 0.030, 0.110))
+    delta = 0.40
+
+    for Npatch, R, mult in passes:
+        U = (Bfull @ cu).reshape(n, n)
+        V = (Bfull @ cv).reshape(n, n)
+        xa = X - 0.5 * U
+        ya = Y - 0.5 * V
+        xb = X + 0.5 * U
+        yb = Y + 0.5 * V
+        Aw = nd.map_coordinates(ac, [ya, xa], order=3,
+                                prefilter=False, mode="mirror")
+        Bw = nd.map_coordinates(bc, [yb, xb], order=3,
+                                prefilter=False, mode="mirror")
+
+        w = np.zeros(_NN, float)
+        mu = np.zeros(_NN, float)
+        mv = np.zeros(_NN, float)
+        Rloc = min(R, Npatch // 2 - 3)
+        for k in range(_NN):
+            du, dv, q, _ = _patch_residual(
+                Aw, Bw, node_ix[k], node_iy[k], Npatch, Rloc)
+            w[k] = spatial_w[k] * (0.015 + q)
+            mu[k] = cu[k] + du
+            mv[k] = cv[k] + dv
+
+        rr_u = _ST @ cu
+        rr_v = _ST @ cv
+        mag = np.sqrt(rr_u * rr_u + rr_v * rr_v)
+        cw = 1.0 / np.sqrt(1.0 + (mag / delta) ** 2)
+        Lreg = _ST.T @ (_ST * cw[:, None])
+        lam = lam0 * mult
+        H = lam * Lreg + np.diag(w) + 1e-8 * np.eye(_NN)
+        rhs = np.stack([w * mu, w * mv], axis=1)
+        try:
+            sol = np.linalg.solve(H, rhs)
+        except np.linalg.LinAlgError:
+            break
+        if np.all(np.isfinite(sol)):
+            cu = np.clip(sol[:, 0], -10.5, 10.5)
+            cv = np.clip(sol[:, 1], -10.5, 10.5)
+
+    off = np.arange(-4.5, 5.0, 1.0)
+    ox, oy = np.meshgrid(off, off)
+    Bc = _basis(ox.ravel(), oy.ravel()).mean(axis=0)
+    u = float(Bc @ cu)
+    v = float(Bc @ cv)
+
+    if (not np.isfinite(u)) or (not np.isfinite(v)) or \
+            abs(u) > 11.0 or abs(v) > 11.0:
+        return float(np.clip(u0, -10.5, 10.5)), \
+               float(np.clip(v0, -10.5, 10.5))
+    return float(np.clip(u, -10.5, 10.5)), \
+           float(np.clip(v, -10.5, 10.5))

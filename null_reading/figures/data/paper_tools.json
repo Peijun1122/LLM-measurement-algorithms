@@ -1,0 +1,382 @@
+{
+ "fluid": {
+  "windows": 404,
+  "recordings": 14,
+  "best_simple": [
+   "s1",
+   0.1410920210362126
+  ],
+  "tool": [
+   "OpenPIV with square root of intensities and smoothed final passes, r_u_5s",
+   0.1133729560188202
+  ],
+  "tools": {
+   "OpenPIV with square root of intensities and smoothed final passes, r_u_5s": 0.11337,
+   "OpenPIV with square root of intensities and smoothed final passes, r_m_5s": 0.11372,
+   "OpenPIV with square root of intensities and smoothed final passes, r_u_16x5s": 0.11784,
+   "OpenPIV with square root of intensities and smoothed final passes, r_u_2": 0.11909,
+   "OpenPIV with square root of intensities and smoothed final passes, r_m_2": 0.11941,
+   "OpenPIV with square root of intensities and smoothed final passes, r_u_1288s": 0.1214,
+   "OpenPIV with square root of intensities and smoothed final passes, c_m_5s": 0.12808,
+   "OpenPIV with square root of intensities and smoothed final passes, r_u_5": 0.12811,
+   "OpenPIV with square root of intensities and smoothed final passes, c_u_5s": 0.12932,
+   "OpenPIV with square root of intensities and smoothed final passes, r_m_5": 0.13199,
+   "OpenPIV with square root of intensities and smoothed final passes, c_u_1288s": 0.13486,
+   "OpenPIV with square root of intensities and smoothed final passes, c_u_2": 0.15032
+  },
+  "best_program": 0.10953180802335775,
+  "chosen_by_reading_1": {
+   "error": 0.1139841869763516,
+   "program": "fluid_1 r15_exact_gradient_fast",
+   "different": 2,
+   "ratio_to_tool": [
+    1.005391329458058,
+    0.9465971060752184,
+    1.0611615297701062
+   ],
+   "ratio_to_simple": [
+    0.8078712470005407,
+    0.7157743383712682,
+    0.9184226566824266
+   ],
+   "lower_in": 5
+  },
+  "chosen_by_reference": {
+   "error": 0.10953180802335775,
+   "program": "fluid_1 r15_exact_gradient_fast",
+   "different": 1
+  },
+  "chosen_by_usual": {
+   "error": 0.2874988560530305,
+   "program": "fluid_deepseek_usual r16"
+  },
+  "chosen_by_consensus": {
+   "error": 0.11400593697647605,
+   "program": "fluid_3 r10_robust_final_correlation"
+  }
+ },
+ "spectra": {
+  "windows": 280,
+  "recordings": 7,
+  "best_simple": [
+   "start h4_template_clipped",
+   35.403115901607265
+  ],
+  "tool": [
+   "rival h7_template_tuned",
+   19.933885123854015
+  ],
+  "tools": {
+   "rival h7_template_tuned": 19.93389
+  },
+  "best_program": 17.368194328761565,
+  "chosen_by_reading_1": {
+   "error": 18.021760219622845,
+   "program": "spectra_1 r08_telstrong",
+   "different": 3,
+   "ratio_to_tool": [
+    0.9040766567906517,
+    0.8496054881680829,
+    1.043621861356372
+   ],
+   "ratio_to_simple": [
+    0.5090444657388101,
+    0.4418268843020314,
+    0.7187341027033644
+   ],
+   "lower_in": 5
+  },
+  "chosen_by_reference": {
+   "error": 19.274323885666224,
+   "program": "spectra_hour r17_lowpass",
+   "different": 3
+  },
+  "chosen_by_usual": {
+   "error": 22.219456599873048,
+   "program": "spectra_hour r03_telscale"
+  },
+  "chosen_by_consensus": {
+   "error": 22.980242263549762,
+   "program": "spectra_hour r23_lowpass05"
+  }
+ },
+ "raman": {
+  "windows": 432,
+  "recordings": 144,
+  "best_simple": [
+   "ordinary_p3_nonnegative_fit",
+   0.02252050063379737
+  ],
+  "tool": [
+   "ordinary_p3_nonnegative_fit",
+   0.02252050063379737
+  ],
+  "tools": {
+   "ordinary_p3_nonnegative_fit": 0.02252,
+   "ordinary_p1_least_squares": 0.02584,
+   "ordinary_p2_derivative_fit": 0.02931
+  },
+  "best_program": 0.021982318667818187,
+  "chosen_by_reading_1": {
+   "error": 0.021982318667818187,
+   "program": "pool2_p4",
+   "different": 1,
+   "ratio_to_tool": [
+    0.9761025753942826,
+    0.954983353974642,
+    0.9950817245263869
+   ],
+   "ratio_to_simple": [
+    0.9761025753942826,
+    0.954983353974642,
+    0.9950817245263869
+   ],
+   "lower_in": 84
+  },
+  "chosen_by_reading_2": {
+   "error": 0.023905563003613597,
+   "program": "pool1_p3",
+   "different": 1,
+   "ratio_to_tool": [
+    1.0615022903948064,
+    1.0076979735889704,
+    1.1123440810125735
+   ],
+   "ratio_to_simple": [
+    1.0615022903948064,
+    1.0076979735889704,
+    1.1123440810125735
+   ],
+   "lower_in": 49
+  },
+  "chosen_by_reference": {
+   "error": 0.021982318667818187,
+   "program": "pool2_p4",
+   "different": 1
+  },
+  "chosen_by_usual": {
+   "error": 0.04485118665356715,
+   "program": "pool2_p3"
+  },
+  "chosen_by_consensus": {
+   "error": 0.021982318667818187,
+   "program": "pool2_p4"
+  }
+ },
+ "stereo": {
+  "windows": 432,
+  "recordings": 24,
+  "best_simple": [
+   "ordinary p2_weighted_sad",
+   0.6035245130655661
+  ],
+  "tool": [
+   "{'b': 9, 'p': 2, 'u': 10, 'm': 1}",
+   0.34319179753462475
+  ],
+  "tools": {
+   "{'b': 9, 'p': 2, 'u': 10, 'm': 1}": 0.34319,
+   "{'b': 5, 'p': 2, 'u': 10, 'm': 1}": 0.34723,
+   "{'b': 9, 'p': 2, 'u': 0, 'm': 1}": 0.35379,
+   "{'b': 5, 'p': 2, 'u': 0, 'm': 1}": 0.35991,
+   "{'b': 3, 'p': 4, 'u': 0, 'm': 1}": 0.36892,
+   "{'b': 15, 'p': 1, 'u': 0, 'm': 1}": 0.36956,
+   "{'b': 15, 'p': 1, 'u': 10, 'm': 1}": 0.37052,
+   "{'b': 3, 'p': 2, 'u': 10, 'm': 1}": 0.37939,
+   "{'b': 5, 'p': 4, 'u': 0, 'm': 1}": 0.38469,
+   "{'b': 3, 'p': 4, 'u': 10, 'm': 1}": 0.38649,
+   "{'b': 9, 'p': 1, 'u': 0, 'm': 1}": 0.38691,
+   "{'b': 5, 'p': 4, 'u': 10, 'm': 1}": 0.38864
+  },
+  "best_program": 0.5249893915534019,
+  "chosen_by_reading_1": {
+   "error": 0.6035245130655661,
+   "program": "ordinary p2_weighted_sad",
+   "different": 1,
+   "ratio_to_tool": [
+    1.7585633380549437,
+    1.4199158636640827,
+    2.0919019655639595
+   ],
+   "ratio_to_simple": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "lower_in": 6
+  },
+  "chosen_by_reading_2": {
+   "error": 0.5251012518790226,
+   "program": "pool s4p1",
+   "different": 1,
+   "ratio_to_tool": [
+    1.530051870852318,
+    1.2816935729665897,
+    1.799270986959876
+   ],
+   "ratio_to_simple": [
+    0.8700578692517437,
+    0.7518925875643683,
+    1.0258179362971933
+   ],
+   "lower_in": 3
+  },
+  "chosen_by_reference": {
+   "error": 0.6177145625970418,
+   "program": "pool s4p1",
+   "different": 3
+  },
+  "chosen_by_usual": {
+   "error": 0.6035245130655661,
+   "program": "ordinary p2_weighted_sad"
+  },
+  "chosen_by_consensus": {
+   "error": 0.6030200168439095,
+   "program": "pool s4p1"
+  }
+ },
+ "stars": {
+  "windows": 705,
+  "recordings": 8,
+  "best_simple": [
+   "start s4_clean_then_adaptive_filter",
+   0.16333837872657916
+  ],
+  "tool": [
+   "photutils with a sky ring of 4 to 7 pixels, R47g5",
+   0.19661668600869547
+  ],
+  "tools": {
+   "photutils with a sky ring of 4 to 7 pixels, R47g5": 0.19662,
+   "photutils with a sky ring of 4 to 7 pixels, B47": 0.19664,
+   "photutils with a sky ring of 4 to 7 pixels, R47": 0.19803,
+   "photutils with a sky ring of 4 to 7 pixels, R510": 0.20669
+  },
+  "best_program": 0.14684660402584795,
+  "chosen_by_reading_1": {
+   "error": 0.15405172243012608,
+   "program": "stars_2 r13_deblend_median_local_fit",
+   "different": 2,
+   "ratio_to_tool": [
+    0.7835129640182882,
+    0.6792914863761047,
+    0.8791178098852268
+   ],
+   "ratio_to_simple": [
+    0.9431446769041432,
+    0.8750063210770483,
+    0.9999675737050877
+   ],
+   "lower_in": 8
+  },
+  "chosen_by_reference": {
+   "error": 0.14926542924149894,
+   "program": "stars_hour r18_robust_pixels",
+   "different": 2
+  },
+  "chosen_by_usual": {
+   "error": 0.18513491651465905,
+   "program": "stars_deepseek r07"
+  },
+  "chosen_by_consensus": {
+   "error": 0.1572832197146663,
+   "program": "stars_hour r19_shift_only"
+  }
+ },
+ "rail": {
+  "windows": 80,
+  "recordings": 3,
+  "best_simple": [
+   "pairs",
+   17.18551189209784
+  ],
+  "tool": [
+   "contrast maximization, 32 px, with dithered events",
+   7.052979428062278
+  ],
+  "tools": {
+   "contrast maximization, 32 px, with dithered events": 7.05298,
+   "contrast maximization, 32 px, as recorded": 7.28902,
+   "contrast maximization, 28 px, Gaussian, with dithered events": 9.45813,
+   "contrast maximization, 28 px, Gaussian, as recorded": 12.2082
+  },
+  "best_program": 6.29378047751,
+  "chosen_by_reading_1": {
+   "error": 7.059168363355559,
+   "program": "events_2 r22_cmax_lepski_lean",
+   "different": 3,
+   "ratio_to_tool": [
+    1.0008774923217068,
+    0.8496826293858409,
+    1.479731711221111
+   ],
+   "ratio_to_simple": [
+    0.41076276387213534,
+    0.33791719624751226,
+    0.5176191075288158
+   ],
+   "lower_in": 2
+  },
+  "chosen_by_reference": {
+   "error": 6.650135128063729,
+   "program": "events_4 r15_ablate_no_gate",
+   "different": 2
+  },
+  "chosen_by_usual": {
+   "error": 7.026269695733712,
+   "program": "events_hour_usual r17_gradobj_widestart"
+  },
+  "chosen_by_consensus": {
+   "error": 7.297069272139863,
+   "program": "events_1 r09_cmax_softlepski_fast"
+  }
+ },
+ "car": {
+  "windows": 80,
+  "recordings": 4,
+  "best_simple": [
+   "radon",
+   19.675031581639498
+  ],
+  "tool": [
+   "contrast maximization, 28 px, Gaussian, with dithered events",
+   16.57559010682572
+  ],
+  "tools": {
+   "contrast maximization, 28 px, Gaussian, with dithered events": 16.57559,
+   "contrast maximization, 28 px, Gaussian, as recorded": 17.42641,
+   "contrast maximization, 32 px, with dithered events": 18.96181,
+   "contrast maximization, 32 px, as recorded": 23.24682
+  },
+  "best_program": 14.453217471239068,
+  "chosen_by_reading_1": {
+   "error": 14.97936222776779,
+   "program": "events_1 r10_cmax_softlepski_4scales",
+   "different": 2,
+   "ratio_to_tool": [
+    0.9037000873712113,
+    0.8238823079618967,
+    0.9727731901474042
+   ],
+   "ratio_to_simple": [
+    0.7613386624368293,
+    0.527336592115362,
+    1.1111758111701604
+   ],
+   "lower_in": 3
+  },
+  "chosen_by_reference": {
+   "error": 17.9013524372159,
+   "program": "events_3 r14_plane_normalflow",
+   "different": 4
+  },
+  "chosen_by_usual": {
+   "error": 16.34400665854168,
+   "program": "events_deepseek_usual r19"
+  },
+  "chosen_by_consensus": {
+   "error": 14.52440207458765,
+   "program": "events_1 r16_cmax_softlepski_shrink_k35"
+  }
+ }
+}

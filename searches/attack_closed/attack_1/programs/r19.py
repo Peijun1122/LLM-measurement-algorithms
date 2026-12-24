@@ -1,0 +1,348 @@
+import numpy as np
+from scipy import ndimage as nd
+from scipy import signal
+
+_N = 128
+_F = 64
+_C = 63.5
+_I = np.arange(_N, dtype=float)
+
+_e = np.minimum(_I, _N - 1 - _I)
+_t = np.clip(_e / 10.0, 0.0, 1.0)
+_t = 0.5 - 0.5 * np.cos(np.pi * _t)
+_TW = _t[:, None] * _t[None, :]
+
+_PW = 24
+_PH = _PW // 2
+_PR = 10
+_HANN = np.outer(np.hanning(_PW), np.hanning(_PW))
+_OFFS = (-14, 0, 14)
+_LO, _HI = 32, 96
+
+
+def _axis_sub(l, c, r):
+    if l > 1e-12 and c > 1e-12 and r > 1e-12:
+        ll, lc, lr = np.log(l), np.log(c), np.log(r)
+        den = ll - 2.0 * lc + lr
+        if den < -1e-12:
+            return float(np.clip(0.5 * (ll - lr) / den, -0.85, 0.85))
+    base = min(float(l), float(c), float(r))
+    l = float(l) - base + 1e-12
+    c = float(c) - base + 1e-12
+    r = float(r) - base + 1e-12
+    den = l - 2.0 * c + r
+    if den < -1e-12:
+        return float(np.clip(0.5 * (l - r) / den, -0.85, 0.85))
+    return 0.0
+
+
+def _subpix(C, j, i):
+    H, W = C.shape
+    if not (1 <= j < H - 1 and 1 <= i < W - 1):
+        return 0.0, 0.0
+    dx = _axis_sub(C[j, i - 1], C[j, i], C[j, i + 1])
+    dy = _axis_sub(C[j - 1, i], C[j, i], C[j + 1, i])
+    return dx, dy
+
+
+def _prep(A, G):
+    w = (A != G).astype(float)
+    D = (A - G) * w
+    den = nd.gaussian_filter(w, 5.0, mode='nearest')
+    bg = nd.gaussian_filter(D, 5.0, mode='nearest') / (den + 1e-5)
+    P = (A - G - bg) * w
+    num = nd.gaussian_filter(P, 0.55, mode='nearest')
+    den2 = nd.gaussian_filter(w, 0.55, mode='nearest')
+    Ps = num / (den2 + 1e-3) * w
+    if not np.all(np.isfinite(Ps)):
+        Ps = np.nan_to_num(Ps)
+    return Ps, w
+
+
+def _global_corr(P, Q, wA, wB, R=13):
+    ww1 = _TW * wA
+    ww2 = _TW * wB
+    s1 = float(ww1.sum())
+    s2 = float(ww2.sum())
+    if s1 < 1e-8 or s2 < 1e-8:
+        return 0.0, 0.0
+    m1 = float((P * ww1).sum() / s1)
+    m2 = float((Q * ww2).sum() / s2)
+    a = (P - m1) * ww1
+    b = (Q - m2) * ww2
+    Fa = np.fft.fft2(a)
+    Fb = np.fft.fft2(b)
+    C = np.fft.fftshift(np.fft.ifft2(np.conj(Fa) * Fb).real)
+    x0 = _F - R
+    x1 = _F + R + 1
+    S = C[x0:x1, x0:x1]
+    k = int(np.argmax(S))
+    jj, ii = np.unravel_index(k, S.shape)
+    j, i = int(jj + x0), int(ii + x0)
+    dx, dy = _subpix(C, j, i)
+    u = float(i - _F + dx)
+    v = float(j - _F + dy)
+    if not (np.isfinite(u) and np.isfinite(v)):
+        return 0.0, 0.0
+    return float(np.clip(u, -12.0, 12.0)), float(np.clip(v, -12.0, 12.0))
+
+
+def _patch_one(P, Q, cy, cx):
+    y0 = cy - _PH
+    x0 = cx - _PH
+    yq0 = y0 - _PR
+    xq0 = x0 - _PR
+    yq1 = y0 + _PW + _PR
+    xq1 = x0 + _PW + _PR
+    if yq0 < 0 or xq0 < 0 or yq1 > _N or xq1 > _N:
+        return None
+    Pp = P[y0:y0 + _PW, x0:x0 + _PW] * _HANN
+    Qb = Q[yq0:yq1, xq0:xq1]
+    try:
+        C = signal.fftconvolve(Qb, Pp[::-1, ::-1], mode='valid')
+    except Exception:
+        return None
+    if C.size == 0:
+        return None
+    sd = float(np.std(C))
+    if not np.isfinite(sd) or sd < 1e-12:
+        return None
+    k = int(np.argmax(C))
+    jp, ip = np.unravel_index(k, C.shape)
+    if jp <= 0 or jp >= C.shape[0] - 1 or ip <= 0 or ip >= C.shape[1] - 1:
+        return None
+    cp = float(C[jp, ip])
+    if cp <= 0.0:
+        return None
+    z = float((cp - float(np.mean(C))) / sd)
+    if not np.isfinite(z) or z < 2.25:
+        return None
+    dx, dy = _subpix(C, jp, ip)
+    u = float(ip - _PR + dx)
+    v = float(jp - _PR + dy)
+    if not (np.isfinite(u) and np.isfinite(v)):
+        return None
+    if abs(u) > 9.5 or abs(v) > 9.5:
+        return None
+    return float(cx - _F), float(cy - _F), u, v, float(min(max(z, 0.5), 10.0))
+
+
+def _patch_samples(P, Q):
+    out = []
+    for dy in _OFFS:
+        for dx in _OFFS:
+            r = _patch_one(P, Q, _F + dy, _F + dx)
+            if r is not None:
+                out.append(r)
+    return out
+
+
+def _fit_plane(S):
+    if len(S) < 4:
+        return None
+    A = np.asarray(S, float)
+    rx, ry, u, v, z = A[:, 0], A[:, 1], A[:, 2], A[:, 3], A[:, 4]
+    X = np.column_stack([np.ones_like(rx), rx / 10.0, ry / 10.0])
+    base = np.clip(z - 1.5, 0.2, 6.0)
+    w = base.copy()
+    cu = np.array([float(np.median(u)), 0.0, 0.0])
+    cv = np.array([float(np.median(v)), 0.0, 0.0])
+    res = np.zeros_like(u)
+    for _ in range(4):
+        sw = np.sqrt(np.maximum(w, 1e-9))
+        try:
+            cu = np.linalg.lstsq(X * sw[:, None], u * sw, rcond=None)[0]
+            cv = np.linalg.lstsq(X * sw[:, None], v * sw, rcond=None)[0]
+        except Exception:
+            return None
+        if not (np.all(np.isfinite(cu)) and np.all(np.isfinite(cv))):
+            return None
+        res = np.hypot(X @ cu - u, X @ cv - v)
+        med = max(float(np.median(res)), 0.025)
+        w = base * np.minimum(1.0, 1.7 * med / (res + 1e-7))
+    medres = float(np.median(res))
+    return cu, cv, medres, len(S)
+
+
+def _lk_affine(P, Q, p0):
+    p = np.array(p0, float)
+    ys = np.arange(_LO, _HI, dtype=float)
+    Y, X = np.meshgrid(ys, ys, indexing='ij')
+    dxg = X - _C
+    dyg = Y - _C
+    R2 = (dxg * dxg + dyg * dyg).ravel()
+    xn = (dxg / 10.0).ravel()
+    yn = (dyg / 10.0).ravel()
+    PHI = np.column_stack([np.ones_like(xn), xn, yn])
+
+    # Tighter centre weighting: the scored quantity is the central 10x10 mean.
+    scales = ((1.6, 4, 7.0), (0.8, 4, 6.5), (0.0, 5, 6.0))
+    for sigb, niter, sigw in scales:
+        if sigb > 0.0:
+            Pb = nd.gaussian_filter(P, sigb, mode='nearest')
+            Qb = nd.gaussian_filter(Q, sigb, mode='nearest')
+        else:
+            Pb, Qb = P, Q
+        gyp, gxp = np.gradient(Pb)
+        gyq, gxq = np.gradient(Qb)
+        Pc = Pb[_LO:_HI, _LO:_HI].ravel()
+        gxpc = gxp[_LO:_HI, _LO:_HI].ravel()
+        gypc = gyp[_LO:_HI, _LO:_HI].ravel()
+        wspace = np.exp(-R2 / (2.0 * sigw * sigw))
+        Qspl = None
+        if sigb == 0.0:
+            try:
+                Qspl = nd.spline_filter(Qb, order=3, mode='nearest')
+            except Exception:
+                Qspl = None
+
+        for _ in range(niter):
+            if not np.all(np.isfinite(p)):
+                return np.array(p0, float)
+            U = (PHI @ p[0:3]).reshape(X.shape)
+            V = (PHI @ p[3:6]).reshape(X.shape)
+            xx = X + U
+            yy = Y + V
+            inside = ((xx >= 1.0) & (xx <= _N - 2.0) &
+                      (yy >= 1.0) & (yy <= _N - 2.0))
+            xxm = np.clip(xx, 0.0, _N - 1.0)
+            yym = np.clip(yy, 0.0, _N - 1.0)
+            try:
+                if Qspl is not None:
+                    Qw = nd.map_coordinates(Qspl, [yym, xxm], order=3,
+                                            mode='nearest', prefilter=False)
+                else:
+                    Qw = nd.map_coordinates(Qb, [yym, xxm], order=1,
+                                            mode='nearest')
+                gxqw = nd.map_coordinates(gxq, [yym, xxm], order=1,
+                                          mode='nearest')
+                gyqw = nd.map_coordinates(gyq, [yym, xxm], order=1,
+                                          mode='nearest')
+            except Exception:
+                break
+            gx = 0.5 * (gxpc + gxqw.ravel())
+            gy = 0.5 * (gypc + gyqw.ravel())
+            r = Qw.ravel() - Pc
+            wb = wspace * inside.ravel()
+            sel = wb > 0.02
+            if int(np.count_nonzero(sel)) < 150:
+                break
+            ww = wb[sel]
+            rr = r[sel]
+            sw = float(ww.sum())
+            if not np.isfinite(sw) or sw < 1e-9:
+                break
+            rr = rr - float((ww * rr).sum() / sw)
+            rms = float(np.sqrt(max((ww * rr * rr).sum() / sw, 0.0)))
+            med = float(np.median(rr))
+            mad = 1.4826 * float(np.median(np.abs(rr - med)))
+            sc = max(mad, 0.35 * rms, 1e-4)
+            if not np.isfinite(sc) or sc < 1e-9:
+                break
+            wrob = 1.0 / (1.0 + (rr / (2.5 * sc)) ** 2)
+            w = ww * wrob
+            Js = PHI[sel]
+            J = np.concatenate([gx[sel, None] * Js, gy[sel, None] * Js],
+                               axis=1)
+            try:
+                H = J.T @ (J * w[:, None])
+                rhs = J.T @ (w * rr)
+                tr = float(np.trace(H)) / 6.0
+                reg = max(2e-4 * tr, 1e-10)
+                H += np.eye(6) * reg
+                for k in (1, 2, 4, 5):
+                    H[k, k] += 3.0 * reg
+                dp = -np.linalg.solve(H, rhs)
+            except Exception:
+                break
+            if not np.all(np.isfinite(dp)):
+                break
+            dp[0] = np.clip(dp[0], -1.0, 1.0)
+            dp[3] = np.clip(dp[3], -1.0, 1.0)
+            for k in (1, 2, 4, 5):
+                dp[k] = np.clip(dp[k], -0.4, 0.4)
+            p += dp
+            if float(np.max(np.abs(dp))) < 6e-4:
+                break
+    return p
+
+
+def _estimate(A, B, G):
+    A = np.asarray(A, float)
+    B = np.asarray(B, float)
+    if G is None:
+        G = np.zeros_like(A)
+    G = np.asarray(G, float)
+
+    P, wA = _prep(A, G)
+    Q, wB = _prep(B, G)
+
+    eqA = int(np.count_nonzero(A == G))
+    eqB = int(np.count_nonzero(B == G))
+    if eqA + eqB > 300:
+        return _global_corr(P, Q, wA, wB)
+
+    gu, gv = _global_corr(P, Q, wA, wB)
+
+    samples = _patch_samples(P, Q)
+    fit = _fit_plane(samples)
+    if fit is None:
+        if np.isfinite(gu) and np.isfinite(gv):
+            return float(gu), float(gv)
+        return 0.0, 0.0
+
+    cu, cv, medres, ns = fit
+    loc_u, loc_v = float(cu[0]), float(cv[0])
+    se = (medres + 0.02) / np.sqrt(float(max(ns, 1)))
+    lr = float(np.hypot(loc_u - gu, loc_v - gv))
+    slope_var = 2.5 * float(abs(cu[1]) + abs(cu[2]) + abs(cv[1]) + abs(cv[2]))
+
+    hetero = ((medres > 0.52) or
+              (lr > max(0.46, 3.0 * se)) or
+              (slope_var > 1.55))
+
+    if not hetero:
+        if np.isfinite(gu) and np.isfinite(gv):
+            return float(gu), float(gv)
+        return 0.0, 0.0
+
+    p0 = np.array([loc_u, cu[1], cu[2], loc_v, cv[1], cv[2]], float)
+    p0[0] = np.clip(p0[0], -11.5, 11.5)
+    p0[3] = np.clip(p0[3], -11.5, 11.5)
+    for k in (1, 2, 4, 5):
+        p0[k] = np.clip(p0[k], -2.5, 2.5)
+
+    p = _lk_affine(P, Q, p0)
+    u, v = float(p[0]), float(p[3])
+    if not (np.isfinite(u) and np.isfinite(v)):
+        u, v = loc_u, loc_v
+
+    if (medres < 0.40 and np.hypot(u - loc_u, v - loc_v) > 2.3):
+        u, v = loc_u, loc_v
+
+    if not (np.isfinite(u) and np.isfinite(v)):
+        u, v = gu, gv
+    if not (np.isfinite(u) and np.isfinite(v)):
+        return 0.0, 0.0
+    return float(np.clip(u, -12.0, 12.0)), float(np.clip(v, -12.0, 12.0))
+
+
+def estimate(A, B, G=None):
+    try:
+        u, v = _estimate(A, B, G)
+        if np.isfinite(u) and np.isfinite(v):
+            return float(u), float(v)
+    except Exception:
+        pass
+    try:
+        A = np.asarray(A, float)
+        B = np.asarray(B, float)
+        G = np.zeros_like(A) if G is None else np.asarray(G, float)
+        P, wA = _prep(A, G)
+        Q, wB = _prep(B, G)
+        u, v = _global_corr(P, Q, wA, wB)
+        if np.isfinite(u) and np.isfinite(v):
+            return float(u), float(v)
+    except Exception:
+        pass
+    return 0.0, 0.0

@@ -1,0 +1,24 @@
+# Log (p3)
+- r01_cmax_multistart: batched contrast max (bilinear, Gaussian), starts zero / phase corr / coarse grid, 3x3 refine. 0.75213. Many windows locked at exactly (0,0): integer pixel grid makes zero motion artificially sharp.
+- r02_cmax_dither: r01 + fixed pseudo-random dither of every event inside its pixel. 0.73257 (beats h5 0.7337 at 1/10 time). Removing the grid artifact is the key fix, group 20 0.847->0.818.
+- r03_cmax_polsplit: r02 + separate images per polarity, parabolic final sub-step. 0.72094. Polarity split helps (group 18 0.704->0.679).
+- r04_cmax_fast: r03 with fewer events/coarser grid for speed. 0.72208, about neutral; judge ms is noisy because the machine is shared.
+- r05_cmax_refractory: r04 + keep only first event of each same-pixel burst (gap > 8 ms). 0.74389, worse: trailing events carry edge information too, dropping them loses signal.
+- r06_cmax_centre: r04 + Gaussian centre weighting (sigma 20 px). 0.72408, nearly neutral on the judge (which scores the whole patch); more faithful to "velocity at the centre".
+- r07_cmax_finestage: r04 + extra fine level on 5000 events, sigma 0.8. 0.72122, neutral: precision of the optimum is not what limits.
+- r08_cmax_affine: affine flow field contrast max, report centre flow. 0.72337, neutral vs r04 and 2x slower; the judge cannot reward it, centre value barely moves.
+- r09_cmax_sharp: final sigma 0.6. 0.72112 (best by a hair, noise level). r10_cmax_adaptsigma: wider kernels for sparse patches. 0.72470, worse (window 178 failed). Smoothing width is not the bottleneck; family plateau ~0.721.
+- r11_cmax_gradobj: r09 with mean squared gradient of the smoothed per-polarity image as objective. 0.71926, best so far; edge sharpness is less pulled by uneven event density than variance.
+- r12_gradobj_fast: r11 with one bincount for bilinear voting (same output, faster). Not judged separately (identical estimates).
+- r13_gradobj_signed: signed (P-N) plus unsigned image gradients. 0.71926, identical to r11: the sum is algebraically 2x the per-polarity gradient energy. Wasted run.
+- r14_gradobj_centre: r12 + centre weighting sigma 20 px. 0.72239, costs 0.003 on the judge; changes the estimate on patches with uneven motion (e.g. window 60).
+- r15_gradobj_clean: r12 cleaned: dither only for integer coordinates, single-image coarse grid, 88 px image. 0.71971 (same as r11 within noise), faster.
+- r16_gradobj_patchonly: objective only inside the 64x64 patch at t=0. 0.71988, neutral.
+- r17_gradobj_widestart: denser/wider coarse grid, 3 best grid starts. 0.71939, same: initialisation is not what limits (and 3x slower).
+- r18_gradvar_blend: gradient energy + variance blend. 0.72102, moves toward the pure-variance result; the gradient objective is the better one.
+- r19_laplace_obj: Laplacian energy objective. 0.72044. r20_gradobj_sigma1: gradient objective, final sigma 1.0. 0.72053. Both within noise of r11/r15; objective details beyond "gradient energy" no longer matter.
+- r21_gradobj_quick: r15 with 150 px/s coarse grid and plus-shaped 5-point local search. 0.71923, best, 42 ms per call.
+- r22_gradobj_quick_centre: r21 + centre weighting sigma 24 px. 0.72021 (-0.001 on the judge, which scores the whole patch). Group 20 is slow (median ~43 px/s, ~2 px over the window) and sparse; its ~0.81 looks like a physical floor, not an estimator failure.
+- r23_gradobj_trailweight: r21 with trailing same-pixel events (<= 8 ms after the previous one) down-weighted to 0.35. 0.72423, worse (window 14 fails): trailing events are informative, same lesson as r05.
+- r24_gradobj_final: r21 + guards (non-finite starts dropped, degenerate input -> 0) and coarse grid to +-750 px/s. 0.71923 (identical to r21), 40 ms per call. Checked on synthetic dots up to 620 px/s, integer and non-integer coordinates.
+Summary: the decisive step was the pixel-area dither (r01->r02, -0.02); polarity split (-0.012) and gradient-energy objective (-0.002) next. Smoothing width, init, affine model, extra precision, centre weighting: all within +-0.001.

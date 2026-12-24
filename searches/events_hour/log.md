@@ -1,0 +1,27 @@
+# Log (p7)
+- r01_window_cm: contrast max of bilinear event image (per polarity, Gaussian centre window sigma 12 px in the warped frame, smoothing 2.5->1 px), started from weak-form estimate, pattern search + parabolic finish. 16.43 (resp 22-44 dominant, split 10-18, leak 7-18). Better than all starts; response is the weak part, results often stick to an axis (same-pixel/trailing events favour zero along one axis).
+- r02_crossslice_cm: same but sum over pairs of 6 time slices excluding same-slice pairs. Too slow (140 ms), not judged.
+- r03_slice_corr: global search on the J landscape from FFT cross-correlations of 6 slice images, 3 stages coarse to fine. 128 ms, not judged; r04 is the faster version.
+- r04_slice_corr_fast: r03 on a 96 grid. 20.82; split and leak better than r01, response worse on fast patches.
+- r05_window_cm_hash_newton: r01 + thinning by a hash of event time instead of a stride (stride subsets change whenever the crop removes one event) + Newton steps to convergence. 12.72 (fast patches 27.6 -> 9.8). Lesson: response error = jitter x speed / push, so the answer must be a smooth, stable function of the warped events.
+- r06_slice_corr_hash: r04 + hash thinning. 18.44; slice landscape stays worse in response than direct CM + Newton.
+- r07_landscape_then_newton: r06 two stages for the basin, then r05's Newton. 14.93, 90 ms; slice landscape init worse than weak-form init for fast patches.
+- r08_cm_w10_fast: r05 with window sigma 10 and 5000 events. 14.16; leak lower but split clearly noisier. Keep sigma 12 and more events.
+- r09_cm_pow2thin_w12: r05 with power-of-two thinning ratio. 13.10; no gain (keeps fewer events on average, split slightly up).
+- r11_cm_pow2_newton13: r09 with Newton on 1.3 px smoothing. 13.69; coarser final smoothing does not lower split.
+- r12_cm_w14: r05 with window sigma 14. 10.64 (best); wider window lowers split and response more than it raises leak.
+- r13_cm_w17: window sigma 17. 10.05 (best judged) but leak up (uneven-motion group 35.1, leak 43.5): wider window mixes in the surroundings.
+- r14_cm_w155: window sigma 15.5. 9.79 (best); response and split low, leak ~14-20 and uneven-motion group 30 stay the weak part. Window width 12->15.5 was worth ~3 px/s; results between 14 and 17 are close (partly noise).
+- r15_wide_search_narrow_newton: search with Gaussian window 15.5, Newton with window 11. 9.44 (best); leak in slow patches 3.6, but uneven-motion leak still 35.
+- r16_supergauss_window: super-Gaussian window exp(-(r/18)^4) for search and Newton. 11.82; leak almost gone (1-6, uneven-motion group 13.8 best of all) but split up (slow patches 23.8).
+- r17_supergauss_R15: same with R 15. 13.06; split worse still. Narrow windows cost split mostly through the search.
+- r18_gauss_search_superg_newton: Gaussian 15.5 search, Newton with super-Gaussian R 18. 9.15; uneven-motion leak unchanged (34.7): the leak is decided by which basin the wide search picks, not by the final window.
+- r19_superg20_newton: same with R 20. 9.42.
+- r20_gauss17_superg18: Gaussian 17 search, super-Gaussian R 18 Newton. 8.82 (best); split down to 7-9.
+- r21_gauss_then_superg_search: Gaussian 17 for the two coarse stages, super-Gaussian R 18 for the fine stages and Newton (5500 events). 10.78; leak almost gone (uneven-motion group 15.5, best) but split in slow patches 18.9 and response in recording 18 rise.
+- r22_gauss_then_superg16: same with R 16. 12.21; narrower is noisier again.
+- r23_gauss_then_superg20: r21 with R 20. 9.91; between r20 and r21: leak 25 in uneven-motion group, split 12 in slow patches.
+- r24_speed_switch: r21 but slow patches keep the Gaussian fine search. 10.95; the switch itself costs response (a push flips the branch), as expected for a non-smooth rule.
+- r25_r20_6000: r20 thinned to 6000 events for speed. 10.24; response on fast patches rises from 19.5 to 27: fewer events, more jitter.
+- r26_gauss19_superg18: r25 with Gaussian search window 19. 10.00; leak slightly lower, otherwise no gain over r20.
+Summary: best r20 (8.82). The search window sets the basin and with it leak versus split; the final window only polishes. Thinning by event-time hash and Newton convergence were the largest single gains.

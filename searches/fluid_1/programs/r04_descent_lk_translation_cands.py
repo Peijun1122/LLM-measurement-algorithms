@@ -1,0 +1,103 @@
+import numpy as np
+from scipy import ndimage as nd
+from scipy.ndimage import map_coordinates, median_filter
+# idea: wide context only chooses the basin, the centre data decide the value.
+# 1. guide: background removed, four passes of window deformation on the 128 window (64, 32, 16, 12 px windows, median
+#    validation; only the region needed is warped) -> displacement and gradient predicted at the centre.
+# 2. fine: background-subtracted (A - G) top-hat images of the central 48x48. Robust (Cauchy) Lucas-Kanade made a true
+#    descent method (a step is kept only if the robust cost falls; before, affine LK could run away at seeding edges).
+#    Candidates: affine LK from the guide and from the 2 strongest correlation peaks, translation-only LK from the guide
+#    and the top peak. The lowest matching cost (narrow + wide Gaussian) plus a saturating penalty for leaving the guide wins.
+# 3. a wider (sigma 7.5) refinement of the winner is used when it agrees within ~0.05 px.
+MODE = "guide+peaks"; LAM = 1.0; SAT = 1.0; NT = 2
+YY, XX = np.mgrid[0:128, 0:128].astype(float); C = 63.5
+GPASS = ((64, 5, 14., 24), (32, 9, 9., 12), (16, 11, 6., 6), (12, 11, 4., 4))
+def _peak(I, J, w, m):
+    I, J = I - I.mean((1, 2), keepdims=True), J - J.mean((1, 2), keepdims=True); c = np.fft.fftshift(np.fft.irfft2(np.conj(np.fft.rfft2(I)) * np.fft.rfft2(J), s=(w, w)), axes=(1, 2)); h = w // 2; m = min(m, h - 2); s = c[:, h - m:h + m + 1, h - m:h + m + 1]; k = s.reshape(len(s), -1).argmax(1); j, i = k // (2 * m + 1) + h - m, k % (2 * m + 1) + h - m; n = np.arange(len(s)); z = np.maximum(c, 1e-3 * c.max((1, 2), keepdims=True) + 1e-9); L = lambda a, b: np.log(z[n, a, b]); f = lambda a, b, d: np.clip(np.where(np.abs(a - 2 * b + d) > 1e-9, .5 * (a - d) / np.where(np.abs(a - 2 * b + d) > 1e-9, a - 2 * b + d, 1), 0), -.6, .6)
+    return i - h + f(L(j, i - 1), L(j, i), L(j, i + 1)), j - h + f(L(j - 1, i), L(j, i), L(j + 1, i))
+def _interp(U, n, d, Yc, Xc): g = lambda q: np.clip((q - C) / d + (n - 1) / 2, 0, n - 1); return map_coordinates(U, [g(Yc), g(Xc)], order=1, mode="nearest")
+def _clean(U, V):
+    r = []; foot = np.ones((3, 3)); foot[1, 1] = 0
+    for Q in (U, V): m = median_filter(Q, footprint=foot, mode="nearest"); r.append((m, np.abs(Q - m) / (median_filter(np.abs(Q - m), footprint=foot, mode="nearest") + .1)))
+    bad = np.hypot(r[0][1], r[1][1]) > 3; return np.where(bad, r[0][0], U), np.where(bad, r[1][0], V)
+def _guide(A, B):
+    prev = None
+    for w, n, d, m in GPASS:
+        p = C + (np.arange(n) - (n - 1) / 2) * d; lo = np.clip(np.round(p - w / 2 + .5).astype(int), 0, 128 - w); b0, b1 = lo.min(), lo.max() + w
+        if prev is None: a, b = A[b0:b1, b0:b1], B[b0:b1, b0:b1]; fu = fv = None
+        else:
+            Yc, Xc = YY[b0:b1, b0:b1], XX[b0:b1, b0:b1]; fu = _interp(prev[0], *prev[2:], Yc, Xc); fv = _interp(prev[1], *prev[2:], Yc, Xc)
+            a = map_coordinates(A, [Yc - fv / 2, Xc - fu / 2], order=1, mode="nearest"); b = map_coordinates(B, [Yc + fv / 2, Xc + fu / 2], order=1, mode="nearest")
+        jj, ii = np.meshgrid(lo - b0, lo - b0, indexing="ij")
+        P = np.stack([a[j:j + w, i:i + w] for j, i in zip(jj.ravel(), ii.ravel())]); Q = np.stack([b[j:j + w, i:i + w] for j, i in zip(jj.ravel(), ii.ravel())]); du, dv = _peak(P, Q, w, m)
+        ci = (lo + w / 2 - .5).round().astype(int) - b0
+        U = (fu[np.ix_(ci, ci)] if fu is not None else 0) + du.reshape(n, n); V = (fv[np.ix_(ci, ci)] if fv is not None else 0) + dv.reshape(n, n); U, V = _clean(U, V); prev = (U, V, n, d)
+    Yc, Xc = YY[54:74, 54:74], XX[54:74, 54:74]; fu = _interp(prev[0], *prev[2:], Yc, Xc); fv = _interp(prev[1], *prev[2:], Yc, Xc)
+    gy, gx = np.gradient(fu); hy, hx = np.gradient(fv)
+    return np.array([fu.mean(), gx.mean() * 10, gy.mean() * 10, fv.mean(), hx.mean() * 10, hy.mean() * 10])
+
+N = 48
+_Y, _X = np.mgrid[:N, :N].astype(float); _x = (_X - 23.5) / 10; _y = (_Y - 23.5) / 10; _R2 = (_X - 23.5) ** 2 + (_Y - 23.5) ** 2
+def _p3(l, m, r):
+    d = l - 2 * m + r
+    return 0.0 if d >= 0 else float(np.clip(0.5 * (l - r) / d, -0.5, 0.5))
+def _cands(A, B, s=8.0, R=8, k=2):
+    w = np.exp(-_R2 / (2 * s * s)); a = (A - A.mean()) * w; b = B - B.mean()
+    c = np.fft.fftshift(np.fft.ifft2(np.conj(np.fft.fft2(a)) * np.fft.fft2(b)).real); S = c[N // 2 - R:N // 2 + R + 1, N // 2 - R:N // 2 + R + 1]
+    pk = (S == nd.maximum_filter(S, size=3)) & (S > 0.5 * S.max()); pk[[0, -1], :] = False; pk[:, [0, -1]] = False
+    ii, jj = np.nonzero(pk); o = np.argsort(-S[ii, jj])[:k]
+    out = [(j - R + _p3(S[i, j - 1], S[i, j], S[i, j + 1]), i - R + _p3(S[i - 1, j], S[i, j], S[i + 1, j])) for i, j in zip(ii[o], jj[o])]
+    if not out: i, j = np.unravel_index(np.argmax(S), S.shape); out = [(float(j - R), float(i - R))]
+    return out
+def _pre(X): return X - nd.grey_opening(nd.gaussian_filter(X, 0.7), size=5)
+_ST = ((1.5, 6, 6.0), (0.8, 5, 5.5), (0.0, 5, 5.5))
+def _ev(b, p, w0, sc, a, o=3):
+    U = p[0] + p[1] * _x + p[2] * _y; V = p[3] + p[4] * _x + p[5] * _y
+    bw = nd.map_coordinates(b, [_Y + V, _X + U], order=o, mode='nearest', prefilter=False); r = bw - a
+    return bw, r, float((w0 * np.log1p((r / (2 * sc)) ** 2)).sum())
+def _lk(A, B, p, st=None, aff=True):
+    ix = [0, 1, 2, 3, 4, 5] if aff else [0, 3]
+    for sg, its, s in (st or _ST):
+        a = nd.gaussian_filter(A, sg) if sg else A; b = nd.gaussian_filter(B, sg) if sg else B
+        w0 = np.exp(-_R2 / (2 * s * s)); ay, ax = np.gradient(a); sc = np.sqrt((w0 * a * a).sum() / w0.sum()) + 1e-9
+        o = 1 if sg >= 1 else 3
+        if o == 3: b = nd.spline_filter(b, 3, mode='nearest')
+        bw, r, c = _ev(b, p, w0, sc, a, o)
+        for _ in range(its):
+            by, bx = np.gradient(bw); gx = 0.5 * (ax + bx); gy = 0.5 * (ay + by)
+            w = (w0 / (1 + (r / (2 * sc)) ** 2)).ravel()
+            J = np.stack([gx, gx * _x, gx * _y, gy, gy * _x, gy * _y], -1).reshape(-1, 6)
+            J = J[:, ix]; H = J.T @ (J * w[:, None]); H += np.eye(len(ix)) * (1e-4 * np.trace(H) + 1e-12); g6 = J.T @ (w * r.ravel())
+            dp = np.zeros(6); dp[ix] = -np.linalg.solve(H, g6); dp[[0, 3]] = np.clip(dp[[0, 3]], -1, 1); dp[[1, 2, 4, 5]] = np.clip(dp[[1, 2, 4, 5]], -.5, .5)
+            ok = False
+            for _t in range(4):
+                pn = p + dp; bn, rn, cn = _ev(b, pn, w0, sc, a, o)
+                if cn < c: ok = True; break
+                dp = dp * 0.5
+            if not ok: break
+            p, bw, r, c = pn, bn, rn, cn
+            if abs(dp[0]) + abs(dp[3]) < 1e-3: break
+    return p
+_W0 = np.exp(-_R2 / (2 * 5.5 ** 2)); _W1 = np.exp(-_R2 / (2 * 9.0 ** 2)); TAU = 0.05
+def _cost(A, B, p, W):
+    U = p[0] + p[1] * _x + p[2] * _y; V = p[3] + p[4] * _x + p[5] * _y
+    bw = nd.map_coordinates(B, [_Y + V, _X + U], order=3, mode='nearest'); r = bw - A
+    sc = np.sqrt((W * (A * A)).sum() / W.sum()) + 1e-9
+    return float((W * np.log1p((r / (2 * sc)) ** 2)).sum() / W.sum())
+def _sat(d2): return d2 / (1 + d2 / SAT) if SAT > 0 else d2
+def _one(A, B, g):
+    st = [g.copy()] if "guide" in MODE else []
+    if "peaks" in MODE: st += [np.array([u0, 0, 0, v0, 0, 0], float) for u0, v0 in _cands(A, B)]
+    best = None; ts = [g.copy()] + ([np.array([u0, 0, 0, v0, 0, 0], float) for u0, v0 in _cands(A, B)[:1]] if "peaks" in MODE else [])
+    for p0, aff in [(q, True) for q in st] + [(q * [1, 0, 0, 1, 0, 0], False) for q in ts][:NT]:
+        p = _lk(A, B, p0, None, aff)
+        e = _cost(A, B, p, _W0) + _cost(A, B, p, _W1) + LAM * 0.05 * _sat((p[0] - g[0]) ** 2 + (p[3] - g[3]) ** 2)
+        if best is None or e < best[0] - 1e-9: best = (e, p)
+    p = best[1]; q = _lk(A, B, p.copy(), ((0.0, 6, 7.5),), not np.all(p[[1, 2, 4, 5]] == 0)); d = np.hypot(q[0] - p[0], q[3] - p[3]); k = np.exp(-(d / TAU) ** 2)
+    return np.array([k * q[0] + (1 - k) * p[0], k * q[3] + (1 - k) * p[3]])
+def estimate(A, B, G):
+    A = np.asarray(A, float); B = np.asarray(B, float); G = np.asarray(G, float)
+    g = _guide(np.clip(A - G, 0, None), np.clip(B - G, 0, None))
+    a = _pre((A - G)[40:88, 40:88]); b = _pre((B - G)[40:88, 40:88])
+    r = _one(a, b, g)
+    return float(r[0]), float(r[1])

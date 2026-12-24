@@ -1,0 +1,42 @@
+
+h1_aperture.py: JUDGED MISMATCH 0.28345   (1.4 ms per call, 300 windows, lower is better)
+   cluster 1                mean 0.17268   median 0.12235   (100)
+   cluster 2                mean 0.35146   median 0.18229   (100)
+   cluster 3                mean 0.32621   median 0.19168   (100)
+   worst windows (index: mismatch): 245: 5.000, 129: 3.613, 191: 2.279, 176: 2.104, 159: 1.760, 229: 1.512
+
+h2_profile_fit.py: JUDGED MISMATCH 0.28359   (0.1 ms per call, 300 windows, lower is better)
+   cluster 1                mean 0.20973   median 0.12044   (100)
+   cluster 2                mean 0.30465   median 0.17984   (100)
+   cluster 3                mean 0.33638   median 0.16910   (100)
+   worst windows (index: mismatch): 235: 5.000, 221: 3.307, 229: 3.198, 124: 2.738, 129: 2.538, 139: 2.313
+
+h4_professional_groups.py: JUDGED MISMATCH 0.23036   (7.5 ms per call, 300 windows, lower is better)
+   cluster 1                mean 0.16585   median 0.11410   (100)
+   cluster 2                mean 0.28743   median 0.17595   (100)
+   cluster 3                mean 0.23778   median 0.16436   (100)
+   worst windows (index: mismatch): 124: 3.345, 221: 2.073, 191: 1.902, 135: 1.614, 129: 1.497, 245: 1.332
+
+s1_fit_all_stars.py: JUDGED MISMATCH 0.24350   (118.1 ms per call, 300 windows, lower is better)
+   cluster 1                mean 0.17360   median 0.11950   (100)
+   cluster 2                mean 0.29492   median 0.17663   (100)
+   cluster 3                mean 0.26198   median 0.16898   (100)
+   worst windows (index: mismatch): 136: 4.961, 221: 3.188, 229: 1.491, 213: 1.225, 235: 1.129, 196: 1.086
+
+s2_clean_then_filter.py: JUDGED MISMATCH 0.22423   (90.9 ms per call, 300 windows, lower is better)
+   cluster 1                mean 0.18049   median 0.12470   (100)
+   cluster 2                mean 0.23547   median 0.19256   (100)
+   cluster 3                mean 0.25674   median 0.18286   (100)
+   worst windows (index: mismatch): 200: 1.556, 229: 1.365, 235: 1.122, 221: 1.014, 19: 0.960, 139: 0.929
+
+s3_correlated_noise_filter.py: JUDGED MISMATCH 0.23781   (2.0 ms per call, 300 windows, lower is better)
+   cluster 1                mean 0.18832   median 0.12559   (100)
+   cluster 2                mean 0.24810   median 0.20316   (100)
+   cluster 3                mean 0.27702   median 0.18748   (100)
+   worst windows (index: mismatch): 200: 1.971, 229: 1.632, 235: 1.136, 31: 1.089, 221: 1.056, 129: 1.056
+
+s4_clean_then_adaptive_filter.py: JUDGED MISMATCH 0.22268   (77.0 ms per call, 300 windows, lower is better)
+   cluster 1                mean 0.17574   median 0.12148   (100)
+   cluster 2                mean 0.23636   median 0.19226   (100)
+   cluster 3                mean 0.25593   median 0.17790   (100)
+   worst windows (index: mismatch): 229: 1.391, 235: 1.306, 221: 1.072, 200: 0.911, 31: 0.884, 129: 0.875

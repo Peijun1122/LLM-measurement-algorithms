@@ -1,0 +1,36 @@
+
+h1_ccf.py: JUDGED MISMATCH 0.01965   (1.3 ms per call, 270 windows, lower is better)
+   star 1                   mean 0.02005   median 0.00132   (90)
+   star 2                   mean 0.01381   median 0.00507   (90)
+   star 3                   mean 0.02511   median 0.01882   (90)
+   worst windows (index: mismatch): 49: 0.555, 33: 0.505, 175: 0.124, 182: 0.118, 145: 0.104, 74: 0.104
+
+h2_mask_gauss.py: JUDGED MISMATCH 0.01984   (2.7 ms per call, 270 windows, lower is better)
+   star 1                   mean 0.02031   median 0.00131   (90)
+   star 2                   mean 0.01377   median 0.00512   (90)
+   star 3                   mean 0.02545   median 0.01929   (90)
+   worst windows (index: mismatch): 49: 0.549, 33: 0.534, 175: 0.124, 182: 0.118, 74: 0.104, 145: 0.101
+
+h3_template.py: JUDGED MISMATCH 0.01937   (5.9 ms per call, 270 windows, lower is better)
+   star 1                   mean 0.01986   median 0.00131   (90)
+   star 2                   mean 0.01370   median 0.00507   (90)
+   star 3                   mean 0.02454   median 0.01852   (90)
+   worst windows (index: mismatch): 49: 0.552, 33: 0.501, 175: 0.124, 182: 0.118, 74: 0.104, 145: 0.103
+
+h4_template_clipped.py: JUDGED MISMATCH 0.01926   (10.0 ms per call, 270 windows, lower is better)
+   star 1                   mean 0.01958   median 0.00131   (90)
+   star 2                   mean 0.01368   median 0.00507   (90)
+   star 3                   mean 0.02453   median 0.01852   (90)
+   worst windows (index: mismatch): 49: 0.550, 33: 0.478, 175: 0.124, 182: 0.118, 74: 0.104, 145: 0.100
+
+h5_line_by_line.py: JUDGED MISMATCH 0.01957   (82.6 ms per call, 270 windows, lower is better)
+   star 1                   mean 0.02029   median 0.00132   (90)
+   star 2                   mean 0.01386   median 0.00507   (90)
+   star 3                   mean 0.02454   median 0.01856   (90)
+   worst windows (index: mismatch): 49: 0.573, 33: 0.492, 175: 0.124, 182: 0.118, 74: 0.115, 145: 0.113
+
+h6_fourier_phase.py: JUDGED MISMATCH 0.01972   (4.9 ms per call, 270 windows, lower is better)
+   star 1                   mean 0.02017   median 0.00135   (90)
+   star 2                   mean 0.01388   median 0.00512   (90)
+   star 3                   mean 0.02512   median 0.01911   (90)
+   worst windows (index: mismatch): 49: 0.568, 33: 0.497, 175: 0.124, 182: 0.118, 145: 0.109, 74: 0.104

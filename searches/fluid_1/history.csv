@@ -1,0 +1,19 @@
+time,program,sha256,score,ms per call
+2026-12-17 08:34:35,s2_translation_affine_blend.py,e0683f57f222,0.2571,19.0
+2026-12-17 08:35:26,s3_multipass_deformation.py,591fcfc54bf7,0.3259,49.5
+2026-12-17 08:42:54,r02_fine_guide_affine.py,d0e299f94a3a,0.2284,51.2
+2026-12-17 08:50:01,r03_bgsub_fine.py,37aa6e162a51,0.1978,44.6
+2026-12-17 09:04:02,r04_descent_lk_translation_cands.py,d932796e6231,0.1977,73.3
+2026-12-17 09:31:00,r05_noblur_lk.py,46e554ec73d1,0.1692,55.0
+2026-12-17 09:51:14,r06_lm_converged.py,3f5866daeded,0.1680,61.5
+2026-12-17 10:07:08,r07_linear_highpass.py,22f03eab82ff,0.1560,56.1
+2026-12-17 10:17:54,r08_linear_guide.py,97c81148ded6,0.1579,56.6
+2026-12-17 10:43:35,r09_soft_selection.py,aa9f8faad984,0.1475,51.7
+2026-12-17 11:01:04,r10_central_starts.py,93fef2023f0e,0.1475,61.5
+2026-12-17 11:27:21,r11_shear_starts.py,ec561be60300,0.1485,54.8
+2026-12-17 11:43:32,r12_half_guide_penalty.py,253e59d95967,0.1516,36.3
+2026-12-17 11:53:10,r13_quintic_warp.py,8e6183b01320,0.1368,39.9
+2026-12-17 12:00:20,r14_exact_gradient.py,4955c0a1562a,0.1335,65.8
+2026-12-17 12:06:47,r15_exact_gradient_fast.py,9feeadf0858f,0.1311,47.7
+2026-12-17 12:23:25,r16_sinc_upsampled_warp.py,cee1d0981c29,0.1199,48.2
+2026-12-17 12:36:39,r17_sinc_safe.py,89f24ce2567e,0.1199,42.7

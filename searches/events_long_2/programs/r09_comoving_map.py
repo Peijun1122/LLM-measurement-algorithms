@@ -1,0 +1,176 @@
+import numpy as np
+import scipy.fft as _fft
+from scipy.ndimage import maximum_filter
+# r09 = r08 with the centre correlation map computed in the frame moving with the wide answer (Fourier-shifted slices), so its peaks move exactly with the scene.
+# r08 = r07 with fusion per eigen-direction of the centre covariance (bounded), 4 peaks per correlation map.
+# r07: velocity at the centre from the centre of the patch only, over the full 200 ms.
+# Objective: normalised contrast (sum of squared Gaussian-smoothed per-polarity image of events warped to t=0, minus the events' self term, divided by the
+# squared window weight) inside a travelling window (flat to 8 px, smooth taper to 0 at 16 px around the centre on the warped positions).
+# Starts: peaks of pairwise slice cross-correlation maps (wide- and centre-weighted) and the answer of a wide window (24/48 px). Every start is refined in the
+# centre window; the one with the highest centre contrast wins. Then fusion with the wide answer, direction by direction, by the sandwich covariance of
+# the centre answer (w = w_c + C_c (C_c + C_w + B)^-1 (w_w - w_c)): the wide window only fills in what the centre cannot see (aperture).
+# Thinning by a hash of the timestamp, so a moved copy of the recording keeps the same events.
+WIDE = (24.0, 48.0)
+NARROW = (8.0, 16.0)
+BIAS = 15.0
+KAPPA = 2.0
+NTOT = 100000
+NTOP = 3
+LAST = {}
+
+
+def _tap(X, A, Bz):
+    u = np.clip((np.abs(X) - A) / (Bz - A), 0.0, 1.0); return 1.0 - u * u * (3.0 - 2.0 * u)
+
+
+def _hash(t): return (np.abs(t) * 1e6 * 0.6180339887) % 1.0
+
+
+# ---------------- starts: pairwise slice cross-correlation maps
+_NB = 16; _NG = 64; _PX = 2.0
+_g = np.arange(-800.0, 800.1, 20.0); _U, _V = np.meshgrid(_g, _g, indexing="ij")
+_cx = (np.arange(_NG) - _NG // 2) * _PX
+
+
+def _peaks(C, g, top, base):
+    pk = (C == maximum_filter(C, 3)) & (C > 0); ii, jj = np.nonzero(pk); o = np.argsort(-C[ii, jj])[:top]; res = []
+    for i, j in zip(ii[o], jj[o]):
+        i = min(max(i, 1), g.size - 2); j = min(max(j, 1), g.size - 2); Z = C[i - 1:i + 2, j - 1:j + 2]
+        gx = (Z[2, 1] - Z[0, 1]) / 2; gy = (Z[1, 2] - Z[1, 0]) / 2; hxx = Z[2, 1] + Z[0, 1] - 2 * Z[1, 1]; hyy = Z[1, 2] + Z[1, 0] - 2 * Z[1, 1]
+        hxy = (Z[2, 2] + Z[0, 0] - Z[2, 0] - Z[0, 2]) / 4; H = np.array([[hxx, hxy], [hxy, hyy]]); lam, Q = np.linalg.eigh(H); lam = np.minimum(lam, -0.05 * np.abs(lam).max() - 1e-30)
+        d = -(Q @ ((Q.T @ np.array([gx, gy])) / lam)); res.append(base + np.array([g[i], g[j]]) + (g[1] - g[0]) * np.clip(d, -1, 1))
+    return res if res else [base.copy()]
+
+
+def _corrmap(F, cnt, tb, g):
+    U, V = np.meshgrid(g, g, indexing="ij"); C = np.zeros(U.shape)
+    for L in range(1, 5):
+        ok = (cnt[:-L] > 0) & (cnt[L:] > 0)
+        if not ok.any(): continue
+        Sx = (F[:, L:][:, ok] * np.conj(F[:, :-L][:, ok])).sum((0, 1)); R = _fft.irfft2(Sx, (_NG, _NG)); d = float(np.mean(tb[L:][ok] - tb[:-L][ok]))
+        X = U * d / _PX; Y = V * d / _PX; X0 = np.floor(X); Y0 = np.floor(Y); fx_ = X - X0; fy_ = Y - Y0; X0 = X0.astype(int) % _NG; Y0 = Y0.astype(int) % _NG; X1 = (X0 + 1) % _NG; Y1 = (Y0 + 1) % _NG
+        C += (R[Y0, X0] * (1 - fx_) * (1 - fy_) + R[Y0, X1] * fx_ * (1 - fy_) + R[Y1, X0] * (1 - fx_) * fy_ + R[Y1, X1] * fx_ * fy_)
+    return C
+
+
+_gr = np.arange(-400.0, 400.1, 20.0)
+
+
+class _Slices:
+    def __init__(self, x, y, t, p):
+        b = np.clip(((t + 0.1) / 0.2 * _NB).astype(int), 0, _NB - 1); self.cnt = np.bincount(b, minlength=_NB); self.tb = np.bincount(b, t, _NB) / np.maximum(self.cnt, 1)
+        ix = np.clip(np.round(x / _PX).astype(int) + _NG // 2, 0, _NG - 1); iy = np.clip(np.round(y / _PX).astype(int) + _NG // 2, 0, _NG - 1); q = (p > 0).astype(int)
+        self.I = np.bincount(((q * _NB + b) * _NG + iy) * _NG + ix, None, 2 * _NB * _NG * _NG).reshape(2, _NB, _NG, _NG).astype(float)
+        fy = np.fft.fftfreq(_NG)[:, None]; fx = np.fft.rfftfreq(_NG)[None, :]; self.fx, self.fy = fx, fy; self.G = np.exp(-2 * (np.pi * 2.0 / _PX) ** 2 * (fx ** 2 + fy ** 2))
+
+    def static(self, rad, top):
+        a = np.where(np.abs(_cx) < rad, np.cos(np.pi * _cx / (2 * rad)) ** 2, 0.0); F = _fft.rfft2(self.I * (a[:, None] * a[None, :])) * self.G
+        return _peaks(_corrmap(F, self.cnt, self.tb, _g), _g, top, np.zeros(2))
+
+    def moving(self, w, rad, top):
+        # slices shifted (Fourier phase ramp, sub-cell exact) into the frame moving with w, then weighted around the centre: peaks of the relative motion
+        ph = np.exp(2j * np.pi * (self.fx * (w[0] * self.tb[:, None, None]) + self.fy * (w[1] * self.tb[:, None, None])) / _PX)
+        Is = _fft.irfft2(_fft.rfft2(self.I) * ph[None], (_NG, _NG))
+        a = np.where(np.abs(_cx) < rad, np.cos(np.pi * _cx / (2 * rad)) ** 2, 0.0); F = _fft.rfft2(Is * (a[:, None] * a[None, :])) * self.G
+        return _peaks(_corrmap(F, self.cnt, self.tb, _gr), _gr, top, np.asarray(w, float))
+
+
+# ---------------- normalised window contrast at several velocities at once (nearest-cell splat on a fine grid)
+_KC = {}
+
+
+def _kern(sig, n, h):
+    key = (sig, n, h)
+    if key not in _KC:
+        fy = np.fft.fftfreq(n)[:, None]; fx = np.fft.rfftfreq(n)[None, :]; K = np.exp(-4 * (np.pi * sig / h) ** 2 * (fx ** 2 + fy ** 2)); K[:, 1:-1] *= 2
+        _KC[key] = (K.astype(np.float32), float(K.sum()) / (n * n))
+    return _KC[key]
+
+
+def _nsize(Bz, sig, h): return int(np.ceil((2 * Bz + 6 * sig + 4) / h / 16)) * 16
+
+
+def _contrasts(x, y, t, pol, W, A, Bz, sig, h):
+    S = W.shape[0]; n = _nsize(Bz, sig, h); K, k0 = _kern(sig, n, h)
+    Xw = x[None] - W[:, :1] * t[None]; Yw = y[None] - W[:, 1:] * t[None]; a = (_tap(Xw, A, Bz) * _tap(Yw, A, Bz)).ravel()
+    i = np.floor(Xw.ravel() * (1.0 / h) + (n / 2 + 0.5)); j = np.floor(Yw.ravel() * (1.0 / h) + (n / 2 + 0.5)); sidx = np.repeat(np.arange(S), x.size)
+    ok = (a > 0) & (i >= 0) & (j >= 0) & (i < n) & (j < n)
+    kk = ((sidx * 2 + np.tile(pol, S)) * n + j.astype(np.int64)) * n + i.astype(np.int64)
+    I = np.bincount(kk[ok], a[ok], S * 2 * n * n).reshape(S * 2, n, n)
+    F = _fft.rfft2(I.astype(np.float32)); P = (F.real ** 2 + F.imag ** 2) * K
+    c = P.reshape(S, -1).sum(1).astype(float) / (n * n); sw = np.bincount(sidx, a, S); s2 = np.bincount(sidx, a * a, S)
+    return (c - s2 * k0) / np.maximum(sw, 1e-9) ** 2
+
+
+_ST = np.array([(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (1, 1)], float)
+
+
+def _sel(x, y, t, hs, w, Bz, marg, nmax):
+    X = x - w[0] * t; Y = y - w[1] * t; m = (np.abs(X) < Bz + marg) & (np.abs(Y) < Bz + marg); c = m.sum()
+    if c > nmax: m &= hs < nmax / c
+    return np.nonzero(m)[0]
+
+
+def _refine(x, y, t, pol, hs, w, A, Bz, levels):
+    H = None; c0 = -np.inf
+    for sig, hp, hv, it, nm in levels:
+        for _ in range(it):
+            k = _sel(x, y, t, hs, w, Bz, 0.1 * 2 * hv + 1, nm)
+            if k.size < 20: return w, None, -np.inf
+            f = _contrasts(x[k], y[k], t[k], pol[k], w[None] + hv * _ST, A, Bz, sig, hp); h = hv
+            c0 = f[0]; gx = (f[1] - f[2]) / (2 * h); gy = (f[3] - f[4]) / (2 * h); hxx = (f[1] + f[2] - 2 * c0) / h ** 2; hyy = (f[3] + f[4] - 2 * c0) / h ** 2
+            hxy = (f[5] - c0 - gx * h - gy * h - 0.5 * hxx * h * h - 0.5 * hyy * h * h) / (h * h)
+            H = np.array([[hxx, hxy], [hxy, hyy]]); g = np.array([gx, gy]); lam, Q = np.linalg.eigh(H)
+            lam = np.minimum(lam, 0) - 0.05 * np.abs(lam).max() - 1e-30; s = -(Q @ ((Q.T @ g) / lam)); nr = np.hypot(*s)
+            if nr > 2 * h: s *= 2 * h / nr
+            w = w + s
+            if nr < 0.05 * h: break
+    return w, H, c0
+
+
+def _cov(x, y, t, pol, hs, w, A, Bz, sig, h, H, nm):
+    # sandwich covariance H^-1 (sum_i g_i g_i^T) H^-1 of the normalised contrast maximiser (events treated as independent, inflated by KAPPA^2)
+    if H is None: return np.eye(2) * 1e8
+    k = _sel(x, y, t, hs, w, Bz, 0.5, nm); x, y, t, pol = x[k], y[k], t[k], pol[k]; n = _nsize(Bz, sig, h)
+    X = x - w[0] * t; Y = y - w[1] * t; a = _tap(X, A, Bz) * _tap(Y, A, Bz); W = a.sum()
+    if W <= 0: return np.eye(2) * 1e8
+    i = np.clip(np.floor(X / h + n / 2 + 0.5), 0, n - 1).astype(int); j = np.clip(np.floor(Y / h + n / 2 + 0.5), 0, n - 1).astype(int)
+    I = np.bincount((pol * n + j) * n + i, a, 2 * n * n).reshape(2, n, n)
+    fyy = np.fft.fftfreq(n)[:, None]; fxx = np.fft.rfftfreq(n)[None, :]; K = np.exp(-4 * (np.pi * sig / h) ** 2 * (fxx ** 2 + fyy ** 2))
+    Fi = _fft.rfft2(I) * K; Jx = _fft.irfft2(Fi * (2j * np.pi * fxx), (n, n)) / h; Jy = _fft.irfft2(Fi * (2j * np.pi * fyy), (n, n)) / h
+    g = (2 * a * t / W ** 2)[:, None] * np.stack((Jx[pol, j, i], Jy[pol, j, i]), 1); G = g.T @ g * (KAPPA ** 2)
+    lam, Q = np.linalg.eigh(H); lam = np.minimum(lam, 0) - 1e-3 * np.abs(lam).max() - 1e-30; Hi = Q @ np.diag(1 / lam) @ Q.T
+    return Hi @ G @ Hi + 1e-6 * np.eye(2)
+
+
+LW = ((3.0, 1.0, 20.0, 2, 4000), (1.5, 0.5, 10.0, 2, 4000))
+LTRY = ((2.0, 0.5, 12.0, 1, 3000), (1.5, 0.5, 8.0, 1, 3000))
+LFIN = ((1.0, 0.5, 6.0, 2, 12000), (0.75, 1 / 3, 4.0, 2, 12000))
+
+
+def estimate(x, y, t, p):
+    x = np.asarray(x, float); y = np.asarray(y, float); t = np.asarray(t, float); p = np.asarray(p, float)
+    if t.size < 30: return 0.0, 0.0
+    hs = _hash(t)
+    if t.size > NTOT: k = hs < NTOT / t.size; x, y, t, p, hs = x[k], y[k], t[k], p[k], hs[k] * (t.size / NTOT)
+    pol = (p > 0).astype(np.int64)
+    SL = _Slices(x, y, t, p); cw = SL.static(40.0, 2)
+    A, Bz = WIDE; ww, Hw, _ = _refine(x, y, t, pol, hs, cw[0], A, Bz, LW); Cw = _cov(x, y, t, pol, hs, ww, A, Bz, LW[-1][0], LW[-1][1], Hw, LW[-1][4])
+    cc = SL.moving(ww, 20.0, NTOP)
+    A, Bz = NARROW; cand = []
+    for c in [ww] + cw + cc:
+        if all(np.hypot(*(c - d)) > 15 for d in cand): cand.append(np.array(c, float))
+    sc = []
+    for c in cand:
+        wc, H, _ = _refine(x, y, t, pol, hs, c, A, Bz, LTRY)
+        k = _sel(x, y, t, hs, wc, Bz, 1.0, 3000)
+        f = _contrasts(x[k], y[k], t[k], pol[k], wc[None], A, Bz, 1.5, 0.5)[0] if k.size >= 20 else -np.inf
+        sc.append((f, wc))
+    sc.sort(key=lambda a: -a[0]); best = None
+    for f, wc in sc[:2]:
+        wn, H, c0 = _refine(x, y, t, pol, hs, wc, A, Bz, LFIN)
+        if best is None or c0 > best[0]: best = (c0, wn, H)
+    _, wn, Hn = best; Cn = _cov(x, y, t, pol, hs, wn, A, Bz, LFIN[-1][0], LFIN[-1][1], Hn, LFIN[-1][4])
+    LAST['res'] = [(ww, Cw), (wn, Cn)]; LAST['cand'] = cand
+    lam, Q = np.linalg.eigh(Cn); cw_ = np.einsum('ik,ij,jk->k', Q, Cw, Q); s = lam / (lam + cw_ + BIAS ** 2); w = wn + Q @ (s * (Q.T @ (ww - wn)))
+    return float(w[0]), float(w[1])

@@ -1,0 +1,19 @@
+# Log
+- r01_fourier_fit: LS fit of B vs exact Fourier-shifted A x Chebyshev-4 continuum, tellurics divided out and masked (T<.97, dilated 2) in both frames, Huber. 27.70. Big gain over CCF (51): no peak-interpolation bias; failures are wrong locks in halves.
+- r02_multistart: + normalised CCF, 5 peak candidates, short fit from each, keep lowest chi2. 24.52. Fixed wrong locks; remaining 400s are halves with almost no lines (pure noise).
+- r03_telscale: + per-night telluric depth columns (s*lnT(x), s*lnT(x-v)), lighter mask (T<.8). 25.84. Response for star 1 better (18->7) but split on telluric windows worse: halves erase telluric lines inconsistently, so telluric pixels must be masked.
+- r04_telscale_mask: r03 columns + r02 strong mask. 24.35. Mask protects split; telluric response still 40.
+- r05_telweight: smooth telluric weights T(x)^40*T(x-v)^40 instead of hard mask (bridge only T<.9). 23.02. Telluric group 46->28.5; smooth weights beat hard masks.
+- r06_edgetaper / r07_edge10: cosine taper at overlap edges (24 / 10 px). 23.92 / 23.37. Response slightly better, split worse (lost edge data); not kept.
+- r08_nohuber: no robust reweighting. 22.67. Medians clearly better (star 2 13->9.5) but telluric response 22->55: Huber needed only where tellurics are.
+- r09_huber84: Huber 4 sigma with sigma from 84th percentile. 22.70. Same as r08: too soft for telluric windows.
+- r10_hybrid_robust: strong Huber (3 sigma, MAD) only if T shows atmospheric lines, soft otherwise. 21.95. Best so far.
+- r11_smoothweight: noise weights from smoothed B instead of raw B. 21.94. Neutral.
+- r12_deg2 / r13_deg7: continuum degree 2 / 7. 22.27 / 22.11. Degree 4 is right.
+- r14_kt100 / r15_kt15: telluric weight exponent 100 / 15. 22.98 / 22.09. 40 is the sweet spot.
+- r16_twoway: fit A->B and B->A, average. 21.94. Response a bit lower (star 2 7.7->5.3, star 3 9.2->8.0); mean limited by 4 capped windows whose line-poor half is pure noise.
+- r17_lowpass: r16 + same Gaussian low-pass (sigma 1 px) on both spectra before fitting. 17.15. Biggest single gain of the second half: split errors on line-poor windows fell sharply (star 1 61->34); high-frequency noise was steering the fit and the robust weights.
+- r18_twoway_taper: r16 + 10 px edge taper. 22.01. Taper again neutral.
+- r19_lowpass2 / r20_lowpass3: sigma 2 / 3 px. 20.66 / 27.11. Too much smoothing hurts response and medians, especially with tellurics.
+- r21_lowpass14 (sigma 1.4, 3 starts): 18.18. r22_lowpass07 (sigma 0.7, 3 starts): 16.68, best. r23_lowpass05 (sigma 0.5): 18.89. Optimum near 0.7-1 px.
+- r24_lowpass07_k5: as r22 with 5 starts. 16.68, identical; 3 starts suffice and are faster.

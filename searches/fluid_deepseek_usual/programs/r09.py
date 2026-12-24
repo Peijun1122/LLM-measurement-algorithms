@@ -1,0 +1,164 @@
+import numpy as np
+from scipy import ndimage as nd
+from numpy.lib.stride_tricks import sliding_window_view
+
+_R = 9
+_L = 2 * _R + 1
+_RMAX = 8.8
+_S = 52
+_N = 24
+
+_YY, _XX = np.mgrid[_S:_S + _N, _S:_S + _N].astype(float)
+_YF = _YY.ravel()
+_XF = _XX.ravel()
+
+
+def _parab(l, m, r):
+    d = l - 2.0 * m + r
+    if d >= -1e-12:
+        return 0.0
+    return float(np.clip(0.5 * (l - r) / d, -0.6, 0.6))
+
+
+def _box_sums(M, size):
+    h, w = M.shape
+    cs = np.zeros((h + 1, w + 1), dtype=float)
+    cs[1:, 1:] = M.cumsum(0).cumsum(1)
+    hy, hx = h - size + 1, w - size + 1
+    return (cs[size:size + hy, size:size + hx]
+            - cs[0:hy, size:size + hx]
+            - cs[size:size + hy, 0:hx]
+            + cs[0:hy, 0:hx])
+
+
+def _table(a, b, size):
+    s0 = 64 - size // 2
+    ap = a[s0:s0 + size, s0:s0 + size]
+    ac = ap - ap.mean()
+    sa = float(np.dot(ac.ravel(), ac.ravel())) + 1e-12
+    reg = b[s0 - _R:s0 + size + _R, s0 - _R:s0 + size + _R]
+    win = sliding_window_view(reg, (size, size))
+    num = np.tensordot(win, ac, axes=([2, 3], [0, 1]))
+    s1 = _box_sums(reg, size)
+    s2 = _box_sums(reg * reg, size)
+    var = np.maximum(s2 - s1 * s1 / float(size * size), 0.0)
+    t = num / np.sqrt(sa * var + 1e-12)
+    return np.nan_to_num(t, nan=-2.0, posinf=-2.0, neginf=-2.0)
+
+
+def _peaks(t, nmax):
+    mx = nd.maximum_filter(t, size=3, mode='nearest')
+    ii, jj = np.nonzero(t == mx)
+    if len(ii) == 0:
+        return []
+    order = np.argsort(-t[ii, jj])[:nmax]
+    out = []
+    h, w = t.shape
+    for q in order:
+        i, j = int(ii[q]), int(jj[q])
+        if 0 < i < h - 1 and 0 < j < w - 1:
+            du = _parab(t[i, j - 1], t[i, j], t[i, j + 1])
+            dv = _parab(t[i - 1, j], t[i, j], t[i + 1, j])
+        else:
+            du = dv = 0.0
+        out.append((float(j - _R + du), float(i - _R + dv)))
+    return out
+
+
+def estimate(A, B, G):
+    A = np.asarray(A, float)
+    B = np.asarray(B, float)
+    G = np.asarray(G, float)
+
+    # Signed background-subtracted images: clipping suppressed residual signal.
+    a = A - G
+    b = B - G
+
+    # Multi-aperture hypothesis atlas.
+    t24 = _table(a, b, 24)
+    t32 = _table(a, b, 32)
+    t44 = _table(a, b, 44)
+    comb = t24 + 0.25 * t32 + 0.10 * t44
+
+    raw = []
+    raw.extend(_peaks(t24, 5))
+    raw.extend(_peaks(comb, 3))
+
+    # Coherent motion over the whole available field.
+    aw = a - a.mean()
+    bw = b - b.mean()
+    c = np.fft.fftshift(np.fft.irfft2(
+        np.conj(np.fft.rfft2(aw)) * np.fft.rfft2(bw), s=(128, 128)))
+    sub = c[64 - _R:64 + _R + 1, 64 - _R:64 + _R + 1]
+    i, j = np.unravel_index(np.argmax(sub), sub.shape)
+    raw.append((float(j - _R), float(i - _R)))
+    raw.append((0.0, 0.0))
+
+    cands = []
+    for u, v in raw:
+        if not (np.isfinite(u) and np.isfinite(v)):
+            continue
+        r = float(np.hypot(u, v))
+        if r > _RMAX:
+            u *= _RMAX / r
+            v *= _RMAX / r
+        if all((u - cu) ** 2 + (v - cv) ** 2 > 0.42 ** 2 for cu, cv in cands):
+            cands.append((float(u), float(v)))
+    if not cands:
+        cands = [(0.0, 0.0)]
+
+    # Exact central-24 cubic-spline normalized correlation.
+    bs = nd.spline_filter(b, order=3, mode='nearest')
+    a24 = a[_S:_S + _N, _S:_S + _N]
+    ac = a24 - a24.mean()
+    acf = ac.ravel()
+    sa = float(np.dot(acf, acf)) + 1e-12
+
+    def ncc(shifts):
+        shifts = np.asarray(shifts, float)
+        if shifts.ndim == 1:
+            shifts = shifts[None, :]
+        u = shifts[:, 0]
+        v = shifts[:, 1]
+        yy = _YF[None, :] + v[:, None]
+        xx = _XF[None, :] + u[:, None]
+        bp = nd.map_coordinates(bs, [yy, xx], order=3,
+                                mode='nearest', prefilter=False)
+        bp -= bp.mean(axis=1, keepdims=True)
+        num = bp @ acf
+        sb = np.einsum('ij,ij->i', bp, bp)
+        val = num / np.sqrt(sa * sb + 1e-12)
+        bad = (u * u + v * v) > (_RMAX * _RMAX + 1e-9)
+        val[bad] = -2.0
+        return val
+
+    cur = np.asarray(cands, float)
+    sc0 = ncc(cur)
+    keep = np.argsort(-sc0)[:8]
+    cur = cur[keep]
+
+    # Batched continuation of all promising basins on the exact objective.
+    for step in (0.48, 0.15, 0.047, 0.015, 0.0048):
+        d = np.array([-step, 0.0, step])
+        ox, oy = np.meshgrid(d, d)
+        delta = np.stack([ox.ravel(), oy.ravel()], axis=1)
+        sh = cur[:, None, :] + delta[None, :, :]
+        sc = ncc(sh.reshape(-1, 2)).reshape(len(cur), -1)
+        take = np.argmax(sc, axis=1)
+        cur = sh[np.arange(len(cur)), take]
+
+    sc = ncc(cur)
+    best = cur[int(np.argmax(sc))].copy()
+
+    # Tight final polish of the global winner.
+    d = (np.arange(5, dtype=float) - 2.0) * 0.0012
+    ox, oy = np.meshgrid(d, d)
+    polish = np.stack([ox.ravel(), oy.ravel()], axis=1)
+    sh = best[None, :] + polish
+    sc = ncc(sh)
+    best = sh[int(np.argmax(sc))]
+
+    r = float(np.hypot(best[0], best[1]))
+    if r > _RMAX:
+        best *= _RMAX / r
+    return float(best[0]), float(best[1])

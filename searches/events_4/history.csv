@@ -1,0 +1,17 @@
+time,program,sha256,score,ms per call
+2026-12-18 01:02:50,r01_cmax_exact_splat.py,f6c96417a18d,5.24,35.1
+2026-12-18 02:04:11,r02_centre_ring_gate.py,1932850abeac,4.87,56.2
+2026-12-18 02:50:23,r03_gate_noise_twoscale.py,4c3c3c2980ba,4.61,98.4
+2026-12-18 03:20:18,r04_gate_sigma065.py,9f2308575bdb,4.43,53.0
+2026-12-18 03:45:11,r05_gate_countprior.py,d4e032948710,4.15,62.4
+2026-12-18 04:19:33,r06_gate_lagweight.py,892e99682205,4.05,103.3
+2026-12-18 04:55:48,r07_gate_fast.py,b92bf166edcd,4.02,64.8
+2026-12-18 05:21:01,r08_burst_weight.py,e1e7de1849a2,3.73,79.8
+2026-12-18 07:15:05,r09_burst_sigma055.py,e24d46d4a45d,3.57,56.4
+2026-12-18 07:26:48,r10_sparse_sigma.py,34f372759935,3.46,50.9
+2026-12-18 07:39:39,r11_more_events.py,0832d432d9fb,3.37,58.6
+2026-12-18 07:54:57,r12_sparse_mix.py,3b7981c4d3fe,3.30,64.1
+2026-12-18 08:13:41,r13_gauss_gate.py,c6e2181ec9fe,3.17,47.7
+2026-12-18 08:21:07,r14_ablate_no_burst.py,a726078ff04e,3.63,52.2
+2026-12-18 08:21:42,r15_ablate_no_gate.py,c685eb8286a4,8.33,40.8
+2026-12-18 08:22:36,r16_ablate_no_lagweight.py,f85ffe574d2a,3.48,53.9

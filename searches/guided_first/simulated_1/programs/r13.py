@@ -1,0 +1,561 @@
+import numpy as np
+from scipy import ndimage as nd
+
+CX = CY = 63.5
+DELTA = np.sqrt(8.25)
+
+_GX5 = np.array([-2.0, -1.0, 0.0, 1.0, 2.0])
+_GY5 = _GX5[:, None]
+
+
+def _sub3(C, ky, kx):
+    out = []
+    for a in (C[ky, kx - 1:kx + 2], C[ky - 1:ky + 2, kx]):
+        mn = float(a.min())
+        sc = max(float(a.max()) - mn, 1e-12)
+        eps = 1e-6 * sc + 1e-12
+        l = np.log(np.maximum(a - mn, 0.0) + eps)
+        den = float(l[0] - 2.0 * l[1] + l[2])
+        if den >= -1e-12:
+            out.append(0.0)
+        else:
+            out.append(float(np.clip(0.5 * (l[0] - l[2]) / den, -0.7, 0.7)))
+    return out[0], out[1]
+
+
+def _prep(I, G):
+    d = np.asarray(I, float) - np.asarray(G, float)
+    s = nd.gaussian_filter(d, 0.50, mode='nearest')
+    return s - nd.gaussian_filter(d, 4.0, mode='nearest')
+
+
+def _fallback(PA, PB):
+    yy, xx = np.mgrid[:128, :128].astype(float)
+    w = np.exp(-((xx - CX) ** 2 + (yy - CY) ** 2) / (2.0 * 28.0 ** 2))
+    a = PA * w
+    C = np.fft.fftshift(
+        np.fft.ifft2(np.conj(np.fft.fft2(a)) * np.fft.fft2(PB)).real
+    )
+    R = 9
+    Z = C[64 - R:64 + R + 1, 64 - R:64 + R + 1]
+    j, i = np.unravel_index(np.argmax(Z), Z.shape)
+    ky, kx = 64 - R + int(j), 64 - R + int(i)
+    fx, fy = _sub3(C, ky, kx)
+    return (float(np.clip(kx - 64 + fx, -9.2, 9.2)),
+            float(np.clip(ky - 64 + fy, -9.2, 9.2)))
+
+
+def _detect(PA):
+    S = nd.gaussian_filter(PA, 0.40, mode='nearest')
+    med = float(np.median(S))
+    sig = 1.4826 * float(np.median(np.abs(S - med))) + 1e-9
+    mx = nd.maximum_filter(S, size=3, mode='nearest')
+    ys, xs = np.where((S == mx) & (S > med + 2.55 * sig))
+    if len(xs) == 0:
+        return np.zeros(0), np.zeros(0), np.zeros(0), 0
+
+    rr = (xs - CX) ** 2 + (ys - CY) ** 2
+    keep = (rr <= 44.0 ** 2) & (xs >= 16) & (xs <= 111) & (ys >= 16) & (ys <= 111)
+    xs, ys = xs[keep], ys[keep]
+    ndet = len(xs)
+    if ndet == 0:
+        return np.zeros(0), np.zeros(0), np.zeros(0), 0
+
+    z = (S[ys, xs] - med) / sig
+    if ndet > 240:
+        idx = np.argpartition(z, -240)[-240:]
+        xs, ys, z = xs[idx], ys[idx], z[idx]
+
+    px, py, amp = [], [], []
+    for x, y, zi in zip(xs, ys, z):
+        if x < 1 or x > 126 or y < 1 or y > 126:
+            continue
+        p = S[y - 1:y + 2, x - 1:x + 2]
+        b = float(p.min())
+        w = np.maximum(p - b, 0.0)
+        sw = float(w.sum())
+        if sw <= 1e-12:
+            ox = oy = 0.0
+        else:
+            ox = float(np.clip((w * _GX5[None, :]).sum() / sw, -0.6, 0.6))
+            oy = float(np.clip((w * _GY5).sum() / sw, -0.6, 0.6))
+        px.append(float(x) + ox)
+        py.append(float(y) + oy)
+        amp.append(float(zi))
+    return np.asarray(px), np.asarray(py), np.asarray(amp), ndet
+
+
+def _coarse_field(PA, PB, dens):
+    if dens >= 7.0:
+        w = 18
+    elif dens >= 3.0:
+        w = 22
+    else:
+        w = 26
+    R = 9
+    wb = w + 2 * R
+    M = 64
+    half = (w - 1) * 0.5
+
+    coords = []
+    for dy in (-36, -24, -12, 0, 12, 24, 36):
+        for dx in (-36, -24, -12, 0, 12, 24, 36):
+            if dx * dx + dy * dy <= 40.0 * 40.0:
+                coords.append((dx, dy))
+    n = len(coords)
+    Ast = np.zeros((n, M, M), float)
+    Bst = np.zeros((n, M, M), float)
+    hh = np.hanning(w)
+    hann = np.outer(hh, hh)
+    hsum = float(hann.sum()) + 1e-12
+
+    for q, (dx, dy) in enumerate(coords):
+        cx = CX + dx
+        cy = CY + dy
+        xa = int(round(cx - half))
+        ya = int(round(cy - half))
+        Ap = PA[ya:ya + w, xa:xa + w].copy()
+        Ap -= float((Ap * hann).sum() / hsum)
+        Ast[q, :w, :w] = Ap * hann
+        Bst[q, :wb, :wb] = PB[ya - R:ya - R + wb, xa - R:xa - R + wb]
+
+    FA = np.fft.rfft2(Ast, axes=(-2, -1))
+    FB = np.fft.rfft2(Bst, axes=(-2, -1))
+    C = np.fft.irfft2(np.conj(FA) * FB, s=(M, M), axes=(-2, -1))
+
+    Z = C[:, R - 8:R + 9, R - 8:R + 9]
+    flat = Z.reshape(n, -1)
+    med = np.median(flat, axis=1)
+    mad = 1.4826 * np.median(np.abs(flat - med[:, None]), axis=1) + 1e-12
+    best = np.argmax(flat, axis=1)
+
+    gx, gy, gu, gv, gq = [], [], [], [], []
+    for q, (dx, dy) in enumerate(coords):
+        j = int(best[q])
+        rj, ci = j // 17, j % 17
+        ky = R + rj - 8
+        kx = R + ci - 8
+        peak = float(C[q, ky, kx])
+        zsc = (peak - med[q]) / mad[q]
+        if zsc < 3.0:
+            continue
+        fx, fy = _sub3(C[q], ky, kx)
+        gx.append(CX + dx)
+        gy.append(CY + dy)
+        gu.append(float(np.clip(kx - R + fx, -8.8, 8.8)))
+        gv.append(float(np.clip(ky - R + fy, -8.8, 8.6)))
+        gq.append(float(np.clip(zsc / 4.0, 0.3, 3.0)))
+    return (np.asarray(gx), np.asarray(gy), np.asarray(gu),
+            np.asarray(gv), np.asarray(gq))
+
+
+def _wmed(x, w):
+    o = np.argsort(x)
+    cw = np.cumsum(w[o])
+    tot = float(cw[-1]) if len(cw) else 0.0
+    if tot <= 1e-12:
+        return float(np.median(x))
+    k = int(np.searchsorted(cw, 0.5 * tot))
+    k = min(max(k, 0), len(x) - 1)
+    return float(x[o[k]])
+
+
+def _fit_local(X, Y, U, V, Q, qx, qy, order, smax=52.0):
+    dx = X - qx
+    dy = Y - qy
+    r2 = dx * dx + dy * dy
+    cands = (7.0, 9.0, 11.0, 13.0, 16.0, 20.0, 25.0, 32.0, 40.0, 52.0)
+    chosen_s = None
+    base = None
+    need_eff = 6.4 if order == 1 else 11.5
+    need_cnt = 5 if order == 1 else 9
+    for s in cands:
+        if s > smax + 1e-6:
+            break
+        b = Q * np.exp(-r2 / (2.0 * s * s))
+        sw = float(b.sum())
+        sw2 = float((b * b).sum()) + 1e-20
+        neff = sw * sw / sw2
+        cnt = int(np.sum(r2 <= (2.2 * s) ** 2))
+        if neff >= need_eff and cnt >= need_cnt:
+            chosen_s = s
+            base = b
+            break
+    if chosen_s is None:
+        return None
+
+    s = chosen_s
+    zx = dx / s
+    zy = dy / s
+    if order == 1:
+        Bm = np.column_stack((np.ones(len(X)), zx, zy))
+    else:
+        Bm = np.column_stack((np.ones(len(X)), zx, zy,
+                              zx * zx, zx * zy, zy * zy))
+    k = Bm.shape[1]
+
+    mu = _wmed(U, base)
+    mv = _wmed(V, base)
+    rr = np.sqrt((U - mu) ** 2 + (V - mv) ** 2)
+    rob = 1.0 / (1.0 + (rr / 2.4) ** 2)
+
+    bu = bv = None
+    for c in (1.3, 0.75, 0.48, 0.34):
+        w = base * rob
+        sw = float(w.sum())
+        if sw <= 1e-12:
+            return None
+        H = Bm.T @ (Bm * w[:, None])
+        tr = max(float(np.trace(H)), 1e-12)
+        H[np.diag_indices(k)] += 1e-7 * tr / k + 1e-12
+        if order == 2:
+            H[3, 3] += 3e-4 * sw
+            H[4, 4] += 3e-4 * sw
+            H[5, 5] += 3e-4 * sw
+        rhs = np.column_stack((Bm.T @ (w * U), Bm.T @ (w * V)))
+        try:
+            cf = np.linalg.solve(H, rhs)
+        except np.linalg.LinAlgError:
+            return None
+        bu, bv = cf[:, 0], cf[:, 1]
+        ru = U - Bm @ bu
+        rv = V - Bm @ bv
+        rr = np.sqrt(ru * ru + rv * rv)
+        rob = 1.0 / (1.0 + (rr / c) ** 2)
+
+    if not (np.all(np.isfinite(bu)) and np.all(np.isfinite(bv))):
+        return None
+    return bu, bv, s
+
+
+def _direct_refine(PA, PB, cu0, cv0, S=13.0):
+    yg, xg = np.mgrid[:128, :128].astype(float)
+    dx = xg - CX
+    dy = yg - CY
+    r2 = dx * dx + dy * dy
+    sel = r2 <= 22.0 ** 2
+    xg = xg[sel]
+    yg = yg[sel]
+    dx = dx[sel]
+    dy = dy[sel]
+    zx = dx / S
+    zy = dy / S
+    Bm = np.column_stack((np.ones(len(zx)), zx, zy,
+                          zx * zx, zx * zy, zy * zy))
+    base = np.exp(-(dx * dx + dy * dy) / (2.0 * 13.5 ** 2))
+    ni = xg.astype(int)
+    nj = yg.astype(int)
+    cu = np.asarray(cu0, float).copy()
+    cv = np.asarray(cv0, float).copy()
+
+    for sg, its in ((0.85, 4), (0.28, 3)):
+        aa = nd.gaussian_filter(PA, sg, mode='nearest')
+        bb = nd.gaussian_filter(PB, sg, mode='nearest')
+        by, bx = np.gradient(bb)
+        av = aa[ni, nj]
+        meda = float(np.median(av))
+        mada = 1.4826 * float(np.median(np.abs(av - meda))) + 1e-9
+        iw = 0.22 + 0.78 * np.clip((av - meda) / (2.8 * mada), 0.0, 1.3)
+        wb = base * iw
+        for _ in range(its):
+            U = Bm @ cu
+            V = Bm @ cv
+            xx = xg + U
+            yy = yg + V
+            ins = (xx >= 1.0) & (xx <= 126.0) & (yy >= 1.0) & (yy <= 126.0)
+            if int(ins.sum()) < 30:
+                break
+            yf = yy.ravel()
+            xf = xx.ravel()
+            bw = nd.map_coordinates(bb, [yf, xf], order=3, mode='nearest')
+            gx = nd.map_coordinates(bx, [yf, xf], order=3, mode='nearest')
+            gy = nd.map_coordinates(by, [yf, xf], order=3, mode='nearest')
+            r = bw - av
+            rr = r[ins]
+            medr = float(np.median(rr))
+            madr = 1.4826 * float(np.median(np.abs(rr - medr))) + 1e-9
+            c = max(2.1 * madr, 0.03)
+            rho = 1.0 / (1.0 + (r / c) ** 2)
+            w = wb * rho * ins
+            sw = float(w.sum())
+            if sw <= 1e-10:
+                break
+            J = np.concatenate((gx[:, None] * Bm, gy[:, None] * Bm), axis=1)
+            H = J.T @ (J * w[:, None])
+            rhs = J.T @ (w * r)
+            dim = H.shape[0]
+            tr = float(np.trace(H))
+            if not np.isfinite(tr) or tr <= 1e-12:
+                break
+            H[np.diag_indices(dim)] += 2.5e-4 * tr / dim + 1e-10
+            qi = [3, 4, 5, 9, 10, 11]
+            H[qi, qi] += max(2.5e-3 * sw, 1e-9)
+            try:
+                dp = -np.linalg.solve(H, rhs)
+            except np.linalg.LinAlgError:
+                break
+            if not np.all(np.isfinite(dp)):
+                break
+            dp[0] = np.clip(dp[0], -0.45, 0.45)
+            dp[6] = np.clip(dp[6], -0.45, 0.45)
+            dp[[1, 2, 7, 8]] = np.clip(dp[[1, 2, 7, 8]], -0.30, 0.30)
+            dp[[3, 4, 5, 9, 10, 11]] = np.clip(
+                dp[[3, 4, 5, 9, 10, 11]], -0.10, 0.10
+            )
+            cu += dp[:6]
+            cv += dp[6:]
+            if float(np.max(np.abs(dp))) < 0.0015:
+                break
+
+    aa = nd.gaussian_filter(PA, 0.28, mode='nearest')
+    bb = nd.gaussian_filter(PB, 0.28, mode='nearest')
+    av = aa[ni, nj]
+    U = Bm @ cu
+    V = Bm @ cv
+    xx = xg + U
+    yy = yg + V
+    ins = (xx >= 1.0) & (xx <= 126.0) & (yy >= 1.0) & (yy <= 126.0)
+    sw = float((base * ins).sum())
+    corr = -1.0
+    if sw > 1e-9 and int(ins.sum()) > 20:
+        bw = nd.map_coordinates(bb, [yy.ravel(), xx.ravel()],
+                                order=3, mode='nearest')
+        w = base * ins
+        ma = float((w * av).sum() / sw)
+        mb = float((w * bw).sum() / sw)
+        da = av - ma
+        db = bw - mb
+        va = float((w * da * da).sum())
+        vb = float((w * db * db).sum())
+        if va > 1e-12 and vb > 1e-12:
+            corr = float((w * da * db).sum() / np.sqrt(va * vb))
+
+    fac = 8.25 / (S * S)
+    uu = float(cu[0] + (cu[3] + cu[5]) * fac)
+    vv = float(cv[0] + (cv[3] + cv[5]) * fac)
+    return uu, vv, corr, cu, cv
+
+
+def estimate(A, B, G):
+    PA = _prep(A, G)
+    PB = _prep(B, G)
+
+    punx, puny, az, ndet = _detect(PA)
+    n = len(punx)
+    if n < 4:
+        return _fallback(PA, PB)
+
+    dens = 100.0 * ndet / (np.pi * 44.0 * 44.0)
+    gx, gy, gu, gv, gq = _coarse_field(PA, PB, dens)
+    if len(gx) < 3:
+        return _fallback(PA, PB)
+
+    d2 = (punx[:, None] - gx[None, :]) ** 2 + (puny[:, None] - gy[None, :]) ** 2
+    K = min(4, len(gx))
+    if K < len(gx):
+        order = np.argpartition(d2, K - 1, axis=1)[:, :K]
+    else:
+        order = np.tile(np.arange(len(gx)), (n, 1))
+    dd = np.take_along_axis(d2, order, axis=1)
+    ww = np.take_along_axis(np.tile(gq, (n, 1)), order, axis=1) / (dd + 42.0)
+    sw = ww.sum(axis=1) + 1e-12
+    pu = np.clip((ww * np.take_along_axis(np.tile(gu, (n, 1)), order, axis=1)).sum(axis=1) / sw, -8.5, 8.5)
+    pv = np.clip((ww * np.take_along_axis(np.tile(gv, (n, 1)), order, axis=1)).sum(axis=1) / sw, -8.5, 8.5)
+
+    xa = np.rint(punx).astype(int)
+    ya = np.rint(puny).astype(int)
+
+    h = 3
+    oy, ox = np.mgrid[-h:h + 1, -h:h + 1].astype(float)
+    Wc = np.exp(-(ox * ox + oy * oy) / (2.0 * 1.65 ** 2))
+    Wc /= Wc.sum()
+    Wl = np.exp(-(ox * ox + oy * oy) / (2.0 * 1.05 ** 2))
+    Wl /= Wl.sum()
+
+    YI = ya[:, None, None] + oy[None, :, :].astype(int)
+    XI = xa[:, None, None] + ox[None, :, :].astype(int)
+    P = PA[YI, XI]
+    Pm = (P * Wc).sum(axis=(1, 2), keepdims=True)
+    Pc = P - Pm
+    Pvar = (Wc * Pc * Pc).sum(axis=(1, 2)) + 1e-12
+
+    base_u = np.clip(np.rint(pu).astype(int), -8, 8)
+    base_v = np.clip(np.rint(pv).astype(int), -8, 8)
+
+    R = 4
+    side = 2 * R + 1
+    Csurf = np.full((n, side, side), -1.0, float)
+    best_score = np.full(n, -1e9, float)
+    bu_idx = np.zeros(n, int)
+    bv_idx = np.zeros(n, int)
+
+    for iv in range(side):
+        rv = iv - R
+        for iu in range(side):
+            ru = iu - R
+            cy = YI + (base_v + rv)[:, None, None]
+            cx = XI + (base_u + ru)[:, None, None]
+            Q = PB[cy, cx]
+            Qm = (Q * Wc).sum(axis=(1, 2), keepdims=True)
+            Qc = Q - Qm
+            Qvar = (Wc * Qc * Qc).sum(axis=(1, 2)) + 1e-12
+            num = (Wc * Pc * Qc).sum(axis=(1, 2))
+            corr = num / np.sqrt(Pvar * Qvar)
+            Csurf[:, iv, iu] = corr
+            pred_err = (base_v + rv - pv) ** 2 + (base_u + ru - pu) ** 2
+            score = corr - 0.010 * pred_err
+            upd = score > best_score
+            best_score[upd] = score[upd]
+            bu_idx[upd] = iu
+            bv_idx[upd] = iv
+
+    ig, jg = np.mgrid[0:side, 0:side]
+    du_i = ig[None, :, :] - bv_idx[:, None, None]
+    du_j = jg[None, :, :] - bu_idx[:, None, None]
+    far = (du_i * du_i + du_j * du_j) >= 4
+    second = np.where(far, Csurf, -1.0).max(axis=(1, 2))
+    rawbest = Csurf[np.arange(n), bv_idx, bu_idx]
+    amb = np.clip(1.0 - 0.65 * np.maximum(second, 0.0) /
+                  np.maximum(rawbest, 1e-6), 0.25, 1.0)
+
+    u = (base_u + bu_idx - R).astype(float)
+    v = (base_v + bv_idx - R).astype(float)
+    u_int = u.copy()
+    v_int = v.copy()
+
+    PBx = np.gradient(PB, axis=1)
+    PBy = np.gradient(PB, axis=0)
+    for _ in range(2):
+        Yc = YI + v[:, None, None]
+        Xc = XI + u[:, None, None]
+        yf = Yc.ravel()
+        xf = Xc.ravel()
+        Bw = nd.map_coordinates(PB, [yf, xf], order=3, mode='nearest').reshape(P.shape)
+        gxx = nd.map_coordinates(PBx, [yf, xf], order=3, mode='nearest').reshape(P.shape)
+        gyy = nd.map_coordinates(PBy, [yf, xf], order=3, mode='nearest').reshape(P.shape)
+        rr = Bw - P
+        hxx = (Wl * gxx * gxx).sum(axis=(1, 2))
+        hxy = (Wl * gxx * gyy).sum(axis=(1, 2))
+        hyy = (Wl * gyy * gyy).sum(axis=(1, 2))
+        rx = (Wl * gxx * rr).sum(axis=(1, 2))
+        ry = (Wl * gyy * rr).sum(axis=(1, 2))
+        det = hxx * hyy - hxy * hxy
+        det = np.where(np.abs(det) > 1e-14, det, 1e-14)
+        du = np.clip((-rx * hyy + ry * hxy) / det, -0.65, 0.65)
+        dv = np.clip((rx * hxy - ry * hxx) / det, -0.65, 0.65)
+        u += np.where(np.isfinite(du), du, 0.0)
+        v += np.where(np.isfinite(dv), dv, 0.0)
+
+    Yc = YI + v[:, None, None]
+    Xc = XI + u[:, None, None]
+    Q = nd.map_coordinates(PB, [Yc.ravel(), Xc.ravel()], order=3, mode='nearest').reshape(P.shape)
+    Qm = (Q * Wc).sum(axis=(1, 2), keepdims=True)
+    Qc = Q - Qm
+    Qvar = (Wc * Qc * Qc).sum(axis=(1, 2)) + 1e-12
+    cfinal = (Wc * Pc * Qc).sum(axis=(1, 2)) / np.sqrt(Pvar * Qvar)
+
+    jump = (u - u_int) ** 2 + (v - v_int) ** 2
+    good = (
+        np.isfinite(u + v + cfinal) &
+        (cfinal > 0.20) &
+        (cfinal > 0.35 * rawbest) &
+        (jump < 1.5 ** 2) &
+        (np.abs(u) <= 9.2) & (np.abs(v) <= 9.2)
+    )
+    if int(good.sum()) < 6:
+        return _fallback(PA, PB)
+
+    Xp = punx[good] - CX
+    Yp = puny[good] - CY
+    U = u[good]
+    V = v[good]
+    Qw = (np.clip(cfinal[good], 0.0, 1.0) ** 2 *
+          np.clip(az[good] / 2.5, 0.35, 1.8) * amb[good])
+    okq = np.isfinite(Qw) & (Qw > 1e-5)
+    Xp, Yp, U, V, Qw = Xp[okq], Yp[okq], U[okq], V[okq], Qw[okq]
+    if len(Xp) < 6:
+        return _fallback(PA, PB)
+
+    corner_est = []
+    max_s = 0.0
+    for oxq in (-DELTA, DELTA):
+        for oyq in (-DELTA, DELTA):
+            fit = _fit_local(Xp, Yp, U, V, Qw, oxq, oyq, 1, smax=44.0)
+            if fit is None:
+                corner_est = []
+                break
+            bu, bv, s = fit
+            corner_est.append((float(bu[0]), float(bv[0])))
+            max_s = max(max_s, s)
+        if not corner_est:
+            break
+
+    if len(corner_est) == 4 and max_s <= 34.0:
+        arr = np.asarray(corner_est, float)
+        u0 = float(arr[:, 0].mean())
+        v0 = float(arr[:, 1].mean())
+    else:
+        fit = _fit_local(Xp, Yp, U, V, Qw, 0.0, 0.0, 2, smax=70.0)
+        if fit is not None:
+            bu, bv, s = fit
+            fac = 8.25 / (s * s)
+            u0 = float(bu[0] + (bu[3] + bu[5]) * fac)
+            v0 = float(bv[0] + (bv[3] + bv[5]) * fac)
+        else:
+            fit = _fit_local(Xp, Yp, U, V, Qw, 0.0, 0.0, 1, smax=70.0)
+            if fit is None:
+                return _fallback(PA, PB)
+            bu, bv, _ = fit
+            u0, v0 = float(bu[0]), float(bv[0])
+
+    if not (np.isfinite(u0) and np.isfinite(v0)):
+        return _fallback(PA, PB)
+
+    # Tight direct image refinement initialized from the particle field.
+    S = 13.0
+    fit2 = _fit_local(Xp, Yp, U, V, Qw, 0.0, 0.0, 2, smax=52.0)
+    fit1 = fit2
+    if fit1 is None:
+        fit1 = _fit_local(Xp, Yp, U, V, Qw, 0.0, 0.0, 1, smax=52.0)
+    if fit2 is not None:
+        bu, bv, sf = fit2
+        fac = S / sf
+        cu0 = np.array([bu[0], bu[1] * fac, bu[2] * fac,
+                        bu[3] * fac * fac, bu[4] * fac * fac,
+                        bu[5] * fac * fac], float)
+        cv0 = np.array([bv[0], bv[1] * fac, bv[2] * fac,
+                        bv[3] * fac * fac, bv[4] * fac * fac,
+                        bv[5] * fac * fac], float)
+    elif fit1 is not None:
+        bu, bv, sf = fit1
+        fac = S / sf
+        cu0 = np.array([bu[0], bu[1] * fac, bu[2] * fac, 0.0, 0.0, 0.0], float)
+        cv0 = np.array([bv[0], bv[1] * fac, bv[2] * fac, 0.0, 0.0, 0.0], float)
+    else:
+        cu0 = np.array([u0, 0.0, 0.0, 0.0, 0.0, 0.0], float)
+        cv0 = np.array([v0, 0.0, 0.0, 0.0, 0.0, 0.0], float)
+    cu0 = np.clip(cu0, [-9.5, -5, -5, -1.5, -1.5, -1.5],
+                  [9.5, 5, 5, 1.5, 1.5, 1.5])
+    cv0 = np.clip(cv0, [-9.5, -5, -5, -1.5, -1.5, -1.5],
+                  [9.5, 5, 5, 1.5, 1.5, 1.5])
+
+    ud, vd, cd, _, _ = _direct_refine(PA, PB, cu0, cv0, S=S)
+    ufin, vfin = u0, v0
+    if np.isfinite(ud) and np.isfinite(vd) and np.isfinite(cd):
+        dd = float(np.hypot(ud - u0, vd - v0))
+        if dd < 0.30 and cd > 0.015:
+            a = 0.62
+            ufin = (1.0 - a) * u0 + a * ud
+            vfin = (1.0 - a) * v0 + a * vd
+        elif dd < 0.85 and cd > 0.06:
+            a = 0.42
+            ufin = (1.0 - a) * u0 + a * ud
+            vfin = (1.0 - a) * v0 + a * vd
+        elif dd < 1.5 and cd > 0.16:
+            a = 0.22
+            ufin = (1.0 - a) * u0 + a * ud
+            vfin = (1.0 - a) * v0 + a * vd
+
+    if not (np.isfinite(ufin) and np.isfinite(vfin)):
+        return _fallback(PA, PB)
+    return float(np.clip(ufin, -9.5, 9.5)), float(np.clip(vfin, -9.5, 9.5))

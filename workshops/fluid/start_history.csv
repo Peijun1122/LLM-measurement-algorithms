@@ -1,0 +1,4 @@
+time,data,file,sha256,judged,ms
+2026-12-17 21:04:57,windows_dev.npz,s1_blend_of_windows.py,252ca45d840e,0.3170,56.7
+2026-12-17 21:06:24,windows_dev.npz,s2_translation_affine_blend.py,e0683f57f222,0.3234,23.6
+2026-12-17 21:09:25,windows_dev.npz,s3_multipass_deformation.py,591fcfc54bf7,0.3988,61.3

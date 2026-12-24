@@ -1,0 +1,6 @@
+time,data,file,sha256,judged,ms
+2026-12-18 03:09:36,windows_dev.npz,s1_contrast_50ms.py,1780a30de141,4.93,92.6
+2026-12-18 03:10:29,windows_dev.npz,s2_contrast_100ms.py,6b1bc1cc1925,4.51,113.5
+2026-12-18 03:12:18,windows_dev.npz,s3_contrast_200ms.py,dcd09cf1621a,7.23,251.4
+2026-12-18 03:13:03,windows_dev.npz,s4_other_contrast_100ms.py,ee0e909b783e,3.69,95.9
+2026-12-18 03:18:56,windows_dev.npz,s5_textbook_contrast_100ms.py,f275ad00a2eb,6.90,790.5

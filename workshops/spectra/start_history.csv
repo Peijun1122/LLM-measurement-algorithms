@@ -1,0 +1,7 @@
+time,data,file,sha256,judged,ms
+2026-12-17 21:01:51,windows_dev.npz,h1_ccf.py,0a489b11860c,51.00,1.8
+2026-12-17 21:02:00,windows_dev.npz,h2_mask_gauss.py,f0ef93248adb,80.65,2.7
+2026-12-17 21:02:10,windows_dev.npz,h3_template.py,e6dc3d855fb5,70.23,6.6
+2026-12-17 21:02:22,windows_dev.npz,h4_template_clipped.py,2bb0c2eb3e21,59.75,10.8
+2026-12-17 21:02:59,windows_dev.npz,h5_line_by_line.py,1bdf5a96c999,109.72,57.7
+2026-12-17 21:03:04,windows_dev.npz,h6_fourier_phase.py,f88b13352bbb,52.03,2.9

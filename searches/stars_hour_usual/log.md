@@ -1,0 +1,26 @@
+# Log
+- r01_shift_columns: s4 + profile-derivative columns in the GLS filter. 0.22269 (= s4). Derivatives are odd, P even -> orthogonal in a symmetric box, no effect. Lesson: only even-symmetric changes matter for flux.
+- r02_free_centre: central star fitted with free position in the cleaning, filter at fitted position. 0.24277 (worse; cluster 2/3 blow-ups 221, 134). Free centre drifts towards neighbours / shares light.
+- r03_wide_clean: s4 with cleaning window 21x21, detection 27x27, 5 rounds. 0.22202 (tiny gain, 99 ms).
+- r04_annulus_sky_core_fit: s4-type cleaning (RW9) then sky from clipped annulus 6-11 px of cleaned stamp, flux+x+y fitted within r<=3 with fixed sky. 0.21440 (best; medians down; one blow-up 235=3.9).
+- r05_annulus_fixed_centre: r04 with the centre held fixed. 0.21343 (same as r04 within noise; position freedom is not what helped, the annulus sky is).
+- r06_model_error_weights: r05 + fit radius 4 + weights with 3% profile error. 0.21571 (cluster-3 median better, 235 worse; mixed).
+- r07_huber_core: r05 + Huber IRLS (c=2) in the core fit. 0.21174 (helps the contaminated 235, others unchanged).
+- r08_quadratic_sky: r07 + sky as robust quadratic surface over 5-14 px of the cleaned stamp, subtracted pixel-wise. 0.20720 (clusters 2,3 better; curvature of the glow matters).
+- r09_quadratic_clean: r08 + quadratic background terms in the cleaning fit as well. 0.20326 (cluster 3 mean better mainly through 235; cluster 1 slightly worse than r05).
+- r10_joint_sky_fit: joint robust (Huber) fit on cleaned stamp r<=10: profile + quadratic sky. 0.20078 (best; cluster 3 better, cluster 1 slowly worsening since quadratic sky entered).
+- r11_joint_r14: r10 with joint fit region r<=14. 0.19666 (all three clusters better).
+- r12_wider_all: cleaning 23x23/31x31 + joint fit r<=18. 0.19908 (cluster 1 better, clusters 2,3 worse: quadratic sky too stiff over big area in crowded fields). Keep r11.
+- r13_joint_gls_clutter: r11 + final GLS with clutter covariance (P autocorrelation) and Huber-inflated variances. 0.20586 (worse than r11; the clutter covariance shifts weight to the core/wings badly once sky is quadratic).
+- r14_thr3: r11 with detection threshold 3. 0.19813 (no gain; keep 4).
+- r15_joint_free_pos: r11 + free central position (±1 px) in the joint fit. 0.19609 (slightly better everywhere; physically needed for off-centre stars). New base.
+- r16_biweight: r15 with Tukey biweight after Huber. 0.19797 (worse; hard rejection throws away good wing pixels).
+- r17_simultaneous_final: final robust fit over r<=14 on the raw stamp with central star (free pos) + quadratic sky + fluxes of all detected neighbours (detected out to 14 px). 0.19350 (best; cluster 3 better, cluster 2 median up).
+- r18_second_detection: r17 + second detection pass on the residual of the simultaneous fit, refit. 0.18988 (best; all clusters better).
+- r19_subpixel_peaks: r18 + parabolic sub-pixel detection positions. 0.19079 (no gain, slower).
+- r20_all_positions: r18 with all neighbour positions refined in the simultaneous fit. 0.21580 (much worse, slow: free neighbours trade light with the central star; fixed positions from the cleaning are safer).
+- r21_detect_passes: r18 with up to 3 residual detection passes. 0.18516 (best; all clusters better) but 125 ms per call, too slow.
+- r22_fast_passes: r21 with FFT matched filter + normal equations, identical method. 0.18516 at 59 ms (same score, now within time).
+- r23_wider_clean_window: r22 with cleaning window 23x23. 0.18832 (worse in cluster 3; keep 19x19).
+- r24_passes_converge: r22 with residual detection passes repeated until nothing new (max 8). 0.18276 (best, 60 ms; 3 passes had not converged in many stamps, cluster 3 gains most).
+Summary: biggest gains came from (1) treating the background as a smooth quadratic surface fitted jointly over r<=14 with Huber weights, (2) refitting all neighbour fluxes together with the central star in that region, (3) repeated residual detection passes. No gain: profile-derivative columns, free centre during cleaning, clutter covariance GLS on top, biweight, freeing neighbour positions, wider windows.

@@ -1,0 +1,24 @@
+time,program,sha256,score,ms per call
+2026-12-17 21:26:28,r01_recentre.py,a0f909fea9e6,0.1891,40.6
+2026-12-17 21:28:19,r02_shape_covariance.py,2403a58efa8b,0.1758,59.0
+2026-12-17 21:29:42,r03_shape_aware_clean.py,50294af8d426,0.1790,69.4
+2026-12-17 21:30:58,r04_moment_clutter.py,974039d9df8b,0.1813,39.5
+2026-12-17 21:31:47,r05_plane_box13.py,e3d32e34760e,0.1760,47.6
+2026-12-17 21:32:55,r06_correlated_noise.py,84c43d824e7c,0.1750,40.8
+2026-12-17 21:33:51,r07_weighted_neighbour_fit.py,12793de8ac4d,0.1720,39.2
+2026-12-17 21:34:43,r08_neighbour_residual_variance.py,d8d3030bfff7,0.1727,45.4
+2026-12-17 21:35:39,r09_closer_neighbours.py,6a1dedddc179,0.1778,53.1
+2026-12-17 21:36:14,r10_more_clutter.py,a0547576efd2,0.1742,48.9
+2026-12-17 21:37:31,r11_larger_shape_term.py,d3d3abebf900,0.1824,56.0
+2026-12-17 21:38:29,r12_wider_clean.py,9c558242a676,0.1743,71.4
+2026-12-17 21:39:18,r13_smaller_shape_term.py,ebfefc024c46,0.1711,52.1
+2026-12-17 21:41:50,r14_joint_neighbour_filter.py,fc4558374062,0.1720,29.5
+2026-12-17 21:42:18,r15_ring_beyond_star.py,b92c8540d080,0.1712,33.6
+2026-12-17 21:43:14,r16_deeper_detection.py,795c9d27817e,0.1709,31.1
+2026-12-17 21:44:16,r17_consistent_refit.py,2514856fcf12,0.1752,67.6
+2026-12-17 21:45:24,r18_robust_pixels.py,049fca98ee94,0.1709,47.6
+2026-12-17 21:46:11,r19_shift_only.py,44da905ef166,0.1765,35.6
+2026-12-17 21:46:52,r20_width_only.py,410599a3cbc8,0.1735,53.7
+2026-12-17 21:47:43,r21_elongation_modes.py,15eb6b0caf50,0.1711,47.0
+2026-12-17 21:48:43,r22_combined.py,73c17bac488c,0.1706,74.2
+2026-12-17 21:49:21,r23_combined_stated_shape.py,12dd202a4583,0.1714,50.9

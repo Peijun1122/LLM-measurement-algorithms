@@ -1,0 +1,48 @@
+
+h3_half_crosscorr.py: JUDGED MISMATCH 0.77582   (1.9 ms per call, 180 windows, lower is better)
+   zurich_city_16_a         mean 0.71711   median 0.72716   (60)
+   zurich_city_18_a         mean 0.72391   median 0.74974   (60)
+   zurich_city_20_a         mean 0.88643   median 0.90173   (60)
+   worst windows (index: mismatch): 171: 1.809, 21: 1.318, 96: 1.187, 20: 1.144, 130: 1.111, 147: 1.099
+
+h5_contrast_max_smooth.py: JUDGED MISMATCH 0.73368   (1265.9 ms per call, 180 windows, lower is better)
+   zurich_city_16_a         mean 0.68385   median 0.64649   (60)
+   zurich_city_18_a         mean 0.68749   median 0.69256   (60)
+   zurich_city_20_a         mean 0.82970   median 0.87506   (60)
+   worst windows (index: mismatch): 103: 1.002, 64: 1.000, 138: 1.000, 21: 1.000, 145: 1.000, 68: 1.000
+
+r1_local_plane_covariance.py: JUDGED MISMATCH 0.75694   (4.5 ms per call, 180 windows, lower is better)
+   zurich_city_16_a         mean 0.69473   median 0.69858   (60)
+   zurich_city_18_a         mean 0.74257   median 0.77481   (60)
+   zurich_city_20_a         mean 0.83351   median 0.89190   (60)
+   worst windows (index: mismatch): 14: 1.204, 17: 1.052, 64: 1.044, 172: 1.021, 90: 1.018, 155: 1.017
+
+r1_pair_kernel_newton.py: JUDGED MISMATCH 0.76509   (151.1 ms per call, 180 windows, lower is better)
+   zurich_city_16_a         mean 0.70323   median 0.70792   (60)
+   zurich_city_18_a         mean 0.73595   median 0.75970   (60)
+   zurich_city_20_a         mean 0.85608   median 0.91516   (60)
+   worst windows (index: mismatch): 178: 1.617, 49: 1.328, 14: 1.105, 81: 1.046, 169: 1.020, 147: 1.019
+
+r1_pulse_pair_phase.py: JUDGED MISMATCH 0.82511   (36.4 ms per call, 180 windows, lower is better)
+   zurich_city_16_a         mean 0.73330   median 0.70406   (60)
+   zurich_city_18_a         mean 0.79723   median 0.70743   (60)
+   zurich_city_20_a         mean 0.94480   median 0.91601   (60)
+   worst windows (index: mismatch): 90: 5.000, 49: 1.809, 114: 1.657, 178: 1.648, 148: 1.609, 130: 1.423
+
+r1_radon_projection_lk.py: JUDGED MISMATCH 0.76587   (57.7 ms per call, 180 windows, lower is better)
+   zurich_city_16_a         mean 0.68354   median 0.66003   (60)
+   zurich_city_18_a         mean 0.75054   median 0.72800   (60)
+   zurich_city_20_a         mean 0.86354   median 0.88322   (60)
+   worst windows (index: mismatch): 171: 1.588, 81: 1.585, 123: 1.351, 155: 1.212, 169: 1.180, 164: 1.039
+
+r1_time_surface_slowness.py: JUDGED MISMATCH 0.83546   (23.6 ms per call, 180 windows, lower is better)
+   zurich_city_16_a         mean 0.79399   median 0.77623   (60)
+   zurich_city_18_a         mean 0.81635   median 0.80396   (60)
+   zurich_city_20_a         mean 0.89604   median 0.91969   (60)
+   worst windows (index: mismatch): 28: 1.742, 75: 1.549, 56: 1.495, 98: 1.438, 93: 1.435, 9: 1.364
+
+r1_weak_form_transport.py: JUDGED MISMATCH 0.76362   (22.9 ms per call, 180 windows, lower is better)
+   zurich_city_16_a         mean 0.70888   median 0.68754   (60)
+   zurich_city_18_a         mean 0.69904   median 0.70797   (60)
+   zurich_city_20_a         mean 0.88294   median 0.91971   (60)
+   worst windows (index: mismatch): 49: 1.632, 123: 1.313, 171: 1.277, 159: 1.269, 148: 1.205, 169: 1.191

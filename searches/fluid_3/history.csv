@@ -1,0 +1,13 @@
+time,program,sha256,score,ms per call
+2026-12-18 01:49:33,r03_affine_lk_modes.py,91a65c2bde34,0.2280,31.4
+2026-12-18 01:52:12,r04_s2_background_window7.py,65d0122cfeed,0.1905,43.8
+2026-12-18 03:02:22,r05_s2_select_after_refine.py,d6301e9745ad,0.1801,35.8
+2026-12-18 03:18:26,r06_refined_candidates_blend.py,cd1e5277b61d,0.1761,57.5
+2026-12-18 03:30:00,r07_blend_fast.py,320ebb1563a4,0.1749,42.7
+2026-12-18 04:15:49,r08_symmetric_shear_starts.py,41ea805c723e,0.1765,70.0
+2026-12-18 04:34:10,r09_dense_shear_starts_batched.py,5adb85e0f422,0.1717,43.1
+2026-12-18 05:04:00,r10_robust_final_correlation.py,744662dbadab,0.1696,54.0
+2026-12-18 05:12:16,r11_robust_weights_once.py,46f341f82661,0.1699,58.5
+2026-12-18 05:25:52,r01_multiscale_lk_ici.py,39029f2e0d19,0.3064,70.9
+2026-12-18 05:28:03,r02_fftshift_correlation_ici.py,2468abb874c4,0.3004,34.5
+2026-12-18 07:05:45,r12_clean_final.py,743985428518,0.1699,33.2
